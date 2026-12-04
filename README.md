@@ -1,4 +1,6 @@
-# RideFlow: A governed data mesh on Databricks
+# LakeRide: A governed mobility data mesh on Databricks
+
+> Formerly **RideFlow**. The project was renamed LakeRide on 2026-12-04; old links redirect here. Contract, catalog and table names still use `rideflow` until the rebrand reaches the code.
 
 **Build a decentralised Databricks lakehouse with shared governance.**
 
