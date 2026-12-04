@@ -1,6 +1,6 @@
 # Use different Unity Catalog catalogs
 
-The demo uses one catalog per domain: `rideflow_dev_<domain>`. Each holds that domain's layer schemas, quarantine, run logs, and a `files` schema with the `landing` and `lakelogic_logs` Volumes. There is no separate platform catalog.
+The demo uses one catalog per domain: `lakeride_dev_<domain>`. Each holds that domain's layer schemas, quarantine, run logs, and a `files` schema with the `landing` and `lakelogic_logs` Volumes. There is no separate platform catalog.
 
 ## Where the names come from
 
@@ -9,11 +9,11 @@ Each system's `_system.yaml` sets its own locations under `environments: dev:`:
 ```yaml
 environments:
   dev:
-    project_root: /Workspace/Shared/lakelogic-rideflow-databricks-governed-lakehouse/dev
-    domain_catalog_prefix: rideflow_dev
-    log_path: /Volumes/rideflow_dev_{domain}/files/lakelogic_logs
+    project_root: /Workspace/Shared/lakeride-mobility-databricks-governed-lakehouse/dev
+    domain_catalog_prefix: lakeride_dev
+    log_path: /Volumes/lakeride_dev_{domain}/files/lakelogic_logs
     catalog: ${DATABRICKS_DEV_CATALOG}
-    ls_catalog: rideflow_dev
+    ls_catalog: lakeride_dev
     ls_schema: files
     ls_volume: landing
 ```
@@ -43,7 +43,7 @@ Every notebook takes the same core parameters:
 
 | Variable | Use |
 | --- | --- |
-| `catalog` | Passed as each notebook's `catalog` parameter. Default `rideflow_dev`. |
+| `catalog` | Passed as each notebook's `catalog` parameter. Default `lakeride_dev`. |
 | `catalog_storage_root` | Managed location for a catalog setup creates. Blank uses the metastore's storage. |
 | `landing_storage_root` | External storage for the landing Volumes. Blank uses managed Volumes. |
 | `lakelogic_version`, `lakelogic_wheel`, `lakelogic_extras` | The LakeLogic install |
@@ -58,7 +58,7 @@ To create a new catalog, the identity running setup needs metastore `CREATE CATA
 
 If you do not have that privilege:
 
-1. Ask an administrator to create the `rideflow_dev_<domain>` catalogs.
+1. Ask an administrator to create the `lakeride_dev_<domain>` catalogs.
 2. Grant your identity permission to create schemas and Volumes inside them.
 3. Run setup again.
 
@@ -69,11 +69,11 @@ Setup checks whether each catalog exists first. When it exists, setup adds the r
 Authenticate with an explicit Databricks profile and verify the current identity:
 
 ```bash
-databricks auth login --host https://<your-workspace>.azuredatabricks.net -p rideflow_dev
-databricks -p rideflow_dev current-user me
+databricks auth login --host https://<your-workspace>.azuredatabricks.net -p lakeride_dev
+databricks -p lakeride_dev current-user me
 ```
 
-Pass `-p rideflow_dev` to bundle commands or set `DATABRICKS_CONFIG_PROFILE=rideflow_dev`. Otherwise, the CLI may use the default profile and target a different workspace.
+Pass `-p lakeride_dev` to bundle commands or set `DATABRICKS_CONFIG_PROFILE=lakeride_dev`. Otherwise, the CLI may use the default profile and target a different workspace.
 
 ## Clean up renamed catalogs
 
@@ -81,7 +81,7 @@ Replace the default prefix in the deletion command:
 
 ```bash
 for domain in business marketing marketplace operations payments reference shared; do
-  databricks catalogs delete "<your-prefix>_${domain}" --force -p rideflow_dev
+  databricks catalogs delete "<your-prefix>_${domain}" --force -p lakeride_dev
 done
 ```
 

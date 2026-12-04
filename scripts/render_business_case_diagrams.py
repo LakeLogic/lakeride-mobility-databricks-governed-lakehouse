@@ -1,8 +1,8 @@
 """Render the two diagrams in docs/business-case.md, in light and dark SVG.
 
-- rideflow_systems_{light,dark}.svg: domains sized by contract count, with the Shared
+- lakeride_systems_{light,dark}.svg: domains sized by contract count, with the Shared
   products they feed (dependencies read from each Shared contract's table paths).
-- rideflow_ontology_{light,dark}.svg: business entities sized by how many Silver
+- lakeride_ontology_{light,dark}.svg: business entities sized by how many Silver
   contracts carry their key.
 
 Every size and dependency is counted from contracts/, so re-run after contract changes:
@@ -124,7 +124,7 @@ def render_ontology(t):
 # ── Systems ─────────────────────────────────────────────────────────────────
 
 DOMAINS = {  # folder: (label, colour, systems, x, y, systems text above or below)
-    "marketplace": ("Marketplace", "mp", ["RideFlow app"], 170, 250, "above"),
+    "marketplace": ("Marketplace", "mp", ["LakeRide app"], 170, 250, "above"),
     "payments":    ("Payments", "pay", ["Stripe", "Driver expenses"], 460, 250, "above"),
     "reference":   ("Reference", "ref", ["Internal lists"], 750, 250, "above"),
     "operations":  ("Operations", "ops", ["Onboarding, Checkr,", "Trust &amp; Safety,", "Zendesk, Twilio"], 170, 830, "below"),
@@ -182,8 +182,8 @@ def render_systems(t):
 
 if __name__ == "__main__":
     for name, theme in THEMES.items():
-        (OUT / f"rideflow_ontology_{name}.svg").write_text(render_ontology(theme), encoding="utf-8")
-        (OUT / f"rideflow_systems_{name}.svg").write_text(render_systems(theme), encoding="utf-8")
+        (OUT / f"lakeride_ontology_{name}.svg").write_text(render_ontology(theme), encoding="utf-8")
+        (OUT / f"lakeride_systems_{name}.svg").write_text(render_systems(theme), encoding="utf-8")
     print("keys:", {k: key_count(v[2]) for k, v in ENTITIES.items() if v[2]})
     print("domains:", {d: domain_contracts(d) for d in DOMAINS})
     print("shared reads:", {f: shared_reads(f) for f in SHARED})

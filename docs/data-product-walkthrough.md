@@ -10,8 +10,8 @@ The Shared marketplace-health mart combines Marketplace activity with Payments c
 
 | Step | Inspect | Learn |
 | --- | --- | --- |
-| Ingestion | [Marketplace registry](../contracts/marketplace/rideflow/_system.yaml) | Contract selection, bindings and environment settings |
-| Clean requests | [Silver trip requests](../contracts/marketplace/rideflow/contracts/silver/silver_rideflow_trip_requests.yaml) | Field checks, request-key deduplication and Delta streaming with `available_now` |
+| Ingestion | [Marketplace registry](../contracts/marketplace/lakeride/_system.yaml) | Contract selection, bindings and environment settings |
+| Clean requests | [Silver trip requests](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_trip_requests.yaml) | Field checks, request-key deduplication and Delta streaming with `available_now` |
 | Payment data | [Silver charges](../contracts/payments/stripe/contracts/silver/silver_stripe_charges.yaml) | A separately owned schema, quality checks and incremental configuration |
 | Shared output | [Marketplace-health mart](../contracts/shared/shared/contracts/gold/gold_mart_marketplace_health.yaml) | Cross-catalog links, aggregation, consistency rules and full-refresh overwrite |
 
@@ -24,7 +24,7 @@ After a successful run, check the resolved catalog and schema. With default nami
 ```sql
 SELECT kpi_date, city_code, requested_trips, completed_trips,
        cancellation_rate, gross_revenue_amount
-FROM rideflow_dev_shared.gold.gold_mart_marketplace_health
+FROM lakeride_dev_shared.gold.gold_mart_marketplace_health
 ORDER BY kpi_date DESC, city_code
 LIMIT 20;
 ```

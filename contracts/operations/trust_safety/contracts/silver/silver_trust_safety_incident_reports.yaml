@@ -24,7 +24,7 @@ model:
   - name: driver_id
     type: string
     required: false
-    description: RideFlow driver the record belongs to.
+    description: LakeRide driver the record belongs to.
   - name: incident_datetime
     type: timestamp
     required: false

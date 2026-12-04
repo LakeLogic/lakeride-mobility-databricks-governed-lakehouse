@@ -1,14 +1,14 @@
-# RideFlow: the business case
+# LakeRide: the business case
 
 [Back to the README](../README.md)
 
-RideFlow is a fictional ride-hailing company. Riders book trips in the app, drivers accept them, Stripe takes the payment and pays the driver, and a support team handles anything that goes wrong. Every number in this repository is synthetic.
+LakeRide is a fictional ride-hailing company. Riders book trips in the app, drivers accept them, Stripe takes the payment and pays the driver, and a support team handles anything that goes wrong. Every number in this repository is synthetic.
 
 This page explains the business behind the reference project: who owns which data, how the systems connect, and one story you can walk someone through in about ten minutes.
 
 ## The problem
 
-RideFlow grew city by city. Each team bought or built its own tools, and each tool exports data in its own way.
+LakeRide grew city by city. Each team bought or built its own tools, and each tool exports data in its own way.
 
 - **Finance** reports revenue from Stripe. **Operations** reports trips from the app. On a bad week the two numbers do not agree, and nobody can say which is right.
 - A rule like "a refund can never exceed the charge" lives in someone's head or in one notebook, not anywhere the next engineer will find it.
@@ -21,7 +21,7 @@ The goal is not one central team doing everything. Each domain keeps owning its 
 
 | Domain | Owner | Systems | What they send |
 | --- | --- | --- | --- |
-| Marketplace | Platform Data Engineering | RideFlow app | Trip requests and driver telemetry as streams; trips, cancellations, rider and driver profiles as CSV and JSON |
+| Marketplace | Platform Data Engineering | LakeRide app | Trip requests and driver telemetry as streams; trips, cancellations, rider and driver profiles as CSV and JSON |
 | Payments | Finance Engineering | Stripe, driver expenses | Charges, refunds and payouts as CSV; expense receipts as images |
 | Operations | Operations | Onboarding, Checkr, Trust & Safety, Zendesk, Twilio | Driver documents as PDFs and images, incident reports as Word files, background checks, support tickets and SMS logs as CSV |
 | Marketing | Marketing | Google Ads, Meta Ads, Google Analytics, HubSpot | Campaign spend, app sessions, email and push results as CSV |
@@ -34,8 +34,8 @@ Ownership is declared in each domain's `_domain.yaml`, with a contact and alert 
 ## How the systems connect
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/rideflow_systems_dark.svg">
-  <img alt="RideFlow systems: Marketplace, Payments and Reference feed Daily revenue and Marketplace health; Marketplace, Payments and Operations feed Driver 360; Marketing feeds Acquisition cost; Business has no shared product yet" src="images/rideflow_systems_light.svg" width="640">
+  <source media="(prefers-color-scheme: dark)" srcset="images/lakeride_systems_dark.svg">
+  <img alt="LakeRide systems: Marketplace, Payments and Reference feed Daily revenue and Marketplace health; Marketplace, Payments and Operations feed Driver 360; Marketing feeds Acquisition cost; Business has no shared product yet" src="images/lakeride_systems_light.svg" width="640">
 </picture>
 
 *Each domain circle is sized by its number of contracts. Lines show which domains each Shared product reads from, taken from the table paths in its contract. Business (Salesforce) feeds no Shared product yet.*
@@ -50,11 +50,11 @@ Each system lands its files in its own folder, moves through Bronze (as received
 
 ## Business ontology
 
-The systems above are where data comes from. The business map is what the business talks about: RideFlow's main concepts, their owners and the data contracts that hold them. The concepts and relationships are curated by hand; the identifier counts come from the contracts. Missing links are questions for the owning teams.
+The systems above are where data comes from. The business map is what the business talks about: LakeRide's main concepts, their owners and the data contracts that hold them. The concepts and relationships are curated by hand; the identifier counts come from the contracts. Missing links are questions for the owning teams.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/rideflow_ontology_dark.svg">
-  <img alt="RideFlow business ontology: Trip at the centre, joined to Rider, Driver, City and Charge; each circle sized by how many Silver contracts carry its key, coloured by owning domain" src="images/rideflow_ontology_light.svg" width="640">
+  <source media="(prefers-color-scheme: dark)" srcset="images/lakeride_ontology_dark.svg">
+  <img alt="LakeRide business ontology: Trip at the centre, joined to Rider, Driver, City and Charge; each circle sized by how many Silver contracts carry its key, coloured by owning domain" src="images/lakeride_ontology_light.svg" width="640">
 </picture>
 
 *Circle size is how many Silver contracts contain the concept's identifier: `driver_id` appears in 11, `rider_id` in 9, `city_code` in 8, `trip_id` in 6. A shared column name is a hint, not proof of a valid join or of the same meaning; each relationship below says how it joins and whether a person has confirmed it. Colour is the owning domain; labels on lines name the joining key.*
@@ -65,11 +65,11 @@ The **identifier** is the entity's own key. The **canonical contract** is the La
 
 | Entity | Meaning | Identifier | Owner | Source system | Canonical contract |
 | --- | --- | --- | --- | --- | --- |
-| Rider | A person who books trips | `rider_id` | Marketplace | RideFlow app | [`silver_rideflow_rider_profiles`](../contracts/marketplace/rideflow/contracts/silver/silver_rideflow_rider_profiles.yaml) |
-| Driver | A person approved to drive, with a home city and vehicle type | `driver_id` | Marketplace | RideFlow app | [`silver_rideflow_driver_profiles`](../contracts/marketplace/rideflow/contracts/silver/silver_rideflow_driver_profiles.yaml) |
-| Trip request | A rider asking for a ride; may never become a trip | request key | Marketplace | RideFlow app | [`silver_rideflow_trip_requests`](../contracts/marketplace/rideflow/contracts/silver/silver_rideflow_trip_requests.yaml) |
-| Trip | A completed ride by one driver for one rider | `trip_id` | Marketplace | RideFlow app | [`silver_rideflow_trip_completed`](../contracts/marketplace/rideflow/contracts/silver/silver_rideflow_trip_completed.yaml) |
-| Cancellation | A trip that ended before completion, with a reason | `trip_id` | Marketplace | RideFlow app | [`silver_rideflow_trip_cancellations`](../contracts/marketplace/rideflow/contracts/silver/silver_rideflow_trip_cancellations.yaml) |
+| Rider | A person who books trips | `rider_id` | Marketplace | LakeRide app | [`silver_lakeride_rider_profiles`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_rider_profiles.yaml) |
+| Driver | A person approved to drive, with a home city and vehicle type | `driver_id` | Marketplace | LakeRide app | [`silver_lakeride_driver_profiles`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_driver_profiles.yaml) |
+| Trip request | A rider asking for a ride; may never become a trip | request key | Marketplace | LakeRide app | [`silver_lakeride_trip_requests`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_trip_requests.yaml) |
+| Trip | A completed ride by one driver for one rider | `trip_id` | Marketplace | LakeRide app | [`silver_lakeride_trip_completed`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_trip_completed.yaml) |
+| Cancellation | A trip that ended before completion, with a reason | `trip_id` | Marketplace | LakeRide app | [`silver_lakeride_trip_cancellations`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_trip_cancellations.yaml) |
 | Charge | Money taken from a rider for a trip | `charge_id` | Payments | Stripe | [`silver_stripe_charges`](../contracts/payments/stripe/contracts/silver/silver_stripe_charges.yaml) |
 | Refund | Money returned against a charge | `refund_id` | Payments | Stripe | [`silver_stripe_refunds`](../contracts/payments/stripe/contracts/silver/silver_stripe_refunds.yaml) |
 | Payout | Money paid to a driver | `payout_id` | Payments | Stripe | [`silver_stripe_payouts`](../contracts/payments/stripe/contracts/silver/silver_stripe_payouts.yaml) |
@@ -79,7 +79,7 @@ The **identifier** is the entity's own key. The **canonical contract** is the La
 | Safety incident | A Trust & Safety report about a driver or trip | incident key | Operations | Trust & Safety | [`silver_trust_safety_incident_reports`](../contracts/operations/trust_safety/contracts/silver/silver_trust_safety_incident_reports.yaml) |
 | Support ticket | A Zendesk ticket about a rider, driver, trip or charge | ticket key | Operations | Zendesk | [`silver_zendesk_support_tickets`](../contracts/operations/zendesk/contracts/silver/silver_zendesk_support_tickets.yaml) |
 | Campaign | A paid or owned marketing campaign | `campaign_id` | Marketing | Google Ads, Meta Ads, HubSpot | Google Ads, Meta Ads, HubSpot Silver contracts |
-| City | A market RideFlow operates in | `city_code` | Reference | Internal | [`gold_dim_city_master`](../contracts/reference/internal/contracts/gold/gold_dim_city_master.yaml) |
+| City | A market LakeRide operates in | `city_code` | Reference | Internal | [`gold_dim_city_master`](../contracts/reference/internal/contracts/gold/gold_dim_city_master.yaml) |
 | Vehicle type | The class of car a driver operates | vehicle type code | Reference | Internal | [`gold_dim_vehicle_type`](../contracts/reference/internal/contracts/gold/gold_dim_vehicle_type.yaml) |
 
 ### Relationships
@@ -104,7 +104,7 @@ These are the terms reports use. Each is defined once, in the contract named, so
 | Gross revenue | Sum of **succeeded** charges for completed trips, by the day the charge was created, in GBP | `gold_fact_revenue_daily` |
 | Net revenue | Gross revenue minus **succeeded** refunds on those charges, in GBP | `gold_fact_revenue_daily` |
 | Driver payouts | **Paid** payouts by arrival day, attributed to the driver's home city and vehicle type; not matched to individual trips | `gold_fact_revenue_daily` |
-| Platform commission | RideFlow's take: 25% of gross revenue | `gold_fact_revenue_daily` |
+| Platform commission | LakeRide's take: 25% of gross revenue | `gold_fact_revenue_daily` |
 | Requested trips, completed trips, cancellation rate | Activity by city and request date | `gold_mart_marketplace_health` |
 | Acquisition cost | Ad spend divided by attributed new riders, per day, channel and campaign | `gold_mart_acquisition_cost` |
 
@@ -173,6 +173,6 @@ Revenue is no longer a number someone produced. It has an owner, a written defin
 
 ## What this is not
 
-RideFlow is a reference project with synthetic data. It shows the pattern; it does not prove production performance, financial accuracy or regulatory compliance. Confirm business definitions, currencies, permissions and service levels with the real owners before relying on any of it.
+LakeRide is a reference project with synthetic data. It shows the pattern; it does not prove production performance, financial accuracy or regulatory compliance. Confirm business definitions, currencies, permissions and service levels with the real owners before relying on any of it.
 
 <sub>The diagrams on this page are generated from the contracts by [`scripts/render_business_case_diagrams.py`](../scripts/render_business_case_diagrams.py). Re-run it after changing contracts.</sub>

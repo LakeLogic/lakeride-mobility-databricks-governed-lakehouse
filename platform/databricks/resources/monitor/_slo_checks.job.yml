@@ -136,7 +136,7 @@ resources:
             telemetry_key_scope: '{{job.parameters.telemetry_key_scope}}'
             telemetry_key_secret: '{{job.parameters.telemetry_key_secret}}'
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
-      - task_key: marketplace_rideflow
+      - task_key: marketplace_lakeride
         max_retries: 0
         notebook_task:
           notebook_path: ../../notebooks/nb_slo_checks.py
@@ -148,7 +148,7 @@ resources:
             contracts_root: ${workspace.file_path}/contracts
             environment: ${bundle.target}
             domain: marketplace
-            system: rideflow
+            system: lakeride
             storage_mode: catalog
             fail_on_breach: '{{job.parameters.fail_on_breach}}'
             pipeline_run_id: '{{job.parameters.pipeline_run_id}}'

@@ -37,10 +37,10 @@ model:
       description: "Calendar date the charge was created (UTC). Payouts use their arrival date."
     - name: city_code
       type: string
-      description: "Joined from silver_rideflow_trip_completed via charge.trip_id → trip.city_code."
+      description: "Joined from silver_lakeride_trip_completed via charge.trip_id → trip.city_code."
     - name: vehicle_type
       type: string
-      description: "Joined from silver_rideflow_trip_completed."
+      description: "Joined from silver_lakeride_trip_completed."
     - name: date_key
       type: integer
       required: false
@@ -124,7 +124,7 @@ transformations:
                CASE WHEN pc.currency = 'GBP' THEN 1.0 ELSE fx.to_gbp END AS to_gbp,
                CAST(pc.amount AS double) * CASE WHEN pc.currency = 'GBP' THEN 1.0 ELSE fx.to_gbp END AS amount_gbp
         FROM pay_charges pc
-        JOIN silver_rideflow_trip_completed t ON pc.trip_id = t.trip_id
+        JOIN silver_lakeride_trip_completed t ON pc.trip_id = t.trip_id
         LEFT JOIN mp_drivers dv ON dv.driver_id = t.driver_id
         LEFT JOIN fx ON fx.rate_date = to_date(pc.created_at) AND fx.currency = pc.currency
         WHERE pc.status = 'succeeded'
@@ -216,12 +216,12 @@ links:
   - name: pay_charges
     type: table
     path: "table:`{domain_catalog_prefix}_payments`.silver.silver_stripe_charges"
-  - name: silver_rideflow_trip_completed
+  - name: silver_lakeride_trip_completed
     type: table
-    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_rideflow_trip_completed"
+    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_trip_completed"
   - name: mp_drivers
     type: table
-    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_rideflow_driver_profiles"
+    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_driver_profiles"
   - name: silver_stripe_refunds
     type: table
     path: "table:`{domain_catalog_prefix}_payments`.silver.silver_stripe_refunds"
@@ -249,20 +249,20 @@ upstream:
 
 downstream:
   - type: semantic_model
-    name: "sm_rideflow_gold"
+    name: "sm_lakeride_gold"
     platform: powerbi
     managed: false
     consumers:
       - type: report
-        name: "rpt_rideflow_executive"
+        name: "rpt_lakeride_executive"
         platform: powerbi
         managed: false
   - type: semantic_model
-    name: "sm_rideflow_marketing"
+    name: "sm_lakeride_marketing"
     platform: powerbi
     managed: false
     consumers:
       - type: report
-        name: "rpt_rideflow_revenue_by_city"
+        name: "rpt_lakeride_revenue_by_city"
         platform: powerbi
         managed: false

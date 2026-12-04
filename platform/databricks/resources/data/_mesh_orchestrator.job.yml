@@ -173,11 +173,11 @@ resources:
             telemetry_key_scope: '{{job.parameters.telemetry_key_scope}}'
             telemetry_key_secret: '{{job.parameters.telemetry_key_secret}}'
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
-      - task_key: marketplace_rideflow
+      - task_key: marketplace_lakeride
         depends_on:
         - task_key: reference_internal
         run_job_task:
-          job_id: ${resources.jobs.marketplace_rideflow.id}
+          job_id: ${resources.jobs.marketplace_lakeride.id}
           job_parameters:
             run_bronze: '{{job.parameters.run_bronze}}'
             run_silver: '{{job.parameters.run_silver}}'
@@ -189,7 +189,7 @@ resources:
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
       - task_key: marketing_hubspot
         depends_on:
-        - task_key: marketplace_rideflow
+        - task_key: marketplace_lakeride
         - task_key: reference_internal
         run_job_task:
           job_id: ${resources.jobs.marketing_hubspot.id}
@@ -204,7 +204,7 @@ resources:
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
       - task_key: operations_checkr
         depends_on:
-        - task_key: marketplace_rideflow
+        - task_key: marketplace_lakeride
         run_job_task:
           job_id: ${resources.jobs.operations_checkr.id}
           job_parameters:
@@ -218,7 +218,7 @@ resources:
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
       - task_key: operations_onboarding
         depends_on:
-        - task_key: marketplace_rideflow
+        - task_key: marketplace_lakeride
         run_job_task:
           job_id: ${resources.jobs.operations_onboarding.id}
           job_parameters:
@@ -232,7 +232,7 @@ resources:
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
       - task_key: operations_trust_safety
         depends_on:
-        - task_key: marketplace_rideflow
+        - task_key: marketplace_lakeride
         - task_key: reference_internal
         run_job_task:
           job_id: ${resources.jobs.operations_trust_safety.id}
@@ -261,7 +261,7 @@ resources:
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
       - task_key: payments_driver_expenses
         depends_on:
-        - task_key: marketplace_rideflow
+        - task_key: marketplace_lakeride
         - task_key: reference_internal
         run_job_task:
           job_id: ${resources.jobs.payments_driver_expenses.id}
@@ -276,7 +276,7 @@ resources:
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
       - task_key: payments_stripe
         depends_on:
-        - task_key: marketplace_rideflow
+        - task_key: marketplace_lakeride
         - task_key: reference_internal
         run_job_task:
           job_id: ${resources.jobs.payments_stripe.id}
@@ -291,7 +291,7 @@ resources:
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
       - task_key: operations_zendesk
         depends_on:
-        - task_key: marketplace_rideflow
+        - task_key: marketplace_lakeride
         - task_key: payments_stripe
         run_job_task:
           job_id: ${resources.jobs.operations_zendesk.id}
@@ -309,7 +309,7 @@ resources:
         - task_key: marketing_google_ads
         - task_key: marketing_hubspot
         - task_key: marketing_meta_ads
-        - task_key: marketplace_rideflow
+        - task_key: marketplace_lakeride
         - task_key: operations_checkr
         - task_key: payments_stripe
         run_job_task:

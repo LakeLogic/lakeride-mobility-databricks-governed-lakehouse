@@ -144,7 +144,7 @@ resources:
             telemetry_key_scope: '{{job.parameters.telemetry_key_scope}}'
             telemetry_key_secret: '{{job.parameters.telemetry_key_secret}}'
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
-      - task_key: marketplace_rideflow
+      - task_key: marketplace_lakeride
         notebook_task:
           notebook_path: ../../notebooks/nb_maintenance_optimize.py
           base_parameters:
@@ -155,7 +155,7 @@ resources:
             contracts_root: ${workspace.file_path}/contracts
             environment: ${bundle.target}
             domain: marketplace
-            system: rideflow
+            system: lakeride
             storage_mode: catalog
             target_layers: '{{job.parameters.target_layers}}'
             vacuum_retain_hrs: '{{job.parameters.vacuum_retain_hrs}}'
