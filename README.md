@@ -21,7 +21,7 @@ LakeRide is a fictional ride-hailing business spanning seven domains and Bronze,
 
 Domains maintain their own contract trees and publish products in separate catalogs. Shared Gold products consume outputs across domain boundaries; reusable drivers and deployment tooling provide the common platform.
 
-<img src="docs/images/databricks_unity_catalog_domains.png" alt="Unity Catalog after a run: one catalog per domain (lakeride_dev_business, lakeride_dev_marketing, lakeride_dev_marketplace, lakeride_dev_operations and more); the operations catalog holds bronze, files, gold, lakelogic, quarantine and silver schemas" width="340">
+<img src="docs/images/databricks_unity_catalog_domains.png" alt="Unity Catalog after a run, filtered to lakeride_dev: one catalog per domain (business, marketing, marketplace, operations, payments, reference, shared); the marketplace catalog holds bronze, files, gold, lakelogic, quarantine and silver schemas" width="340">
 
 *LakeRide reference project · synthetic data. In Databricks after a run: one Unity Catalog catalog per domain, each with its own layer, quarantine and run-log schemas.*
 
@@ -99,9 +99,9 @@ The [guided walkthrough](docs/data-product-walkthrough.md) links the actual cont
 
 ## Evidence and limitations
 
-![Quarantine example](docs/images/databricks_quarantine_table.png)
+![Quarantined completed trips in Databricks, each row with the rule it broke and its category](docs/images/databricks_quarantine_table.png)
 
-*LakeRide reference project · synthetic data. Rows held in `quarantine_silver_lakeride_driver_profiles`, each with the rule it broke and its category. Use your deployment's tables and logs to verify the revision you run.*
+*LakeRide reference project · synthetic data. Rows held in `quarantine_silver_lakeride_trip_completed`, each with the rule it broke and its category. Use your deployment's tables and logs to verify the revision you run.*
 
 - Configured row failures may enter quarantine; dataset gates and execution errors can stop a run.
 - Contract definitions and CI checks are distinct from successful Databricks execution. Use dated runs and output checks for the exact revision deployed.
