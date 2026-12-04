@@ -16,9 +16,9 @@ info:
 model:
   fields:
     - name: date
-      type: string
+      type: date
       required: true
-      description: "Aggregation grain (kept as string to match silver type)"
+      description: "Aggregation grain (the campaign day, the same type as silver)"
     - name: total_cost
       type: float
       description: Total ad spend.
