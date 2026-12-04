@@ -1,4 +1,4 @@
-# Provision RideFlow directly in Databricks
+# Provision LakeRide directly in Databricks
 
 Use this path when you want to inspect the catalogs and tables without installing the Databricks CLI or deploying an Asset Bundle.
 
@@ -15,13 +15,13 @@ It does **not** deploy the schedulable jobs that come with the Databricks Asset 
 3. Open `platform/databricks/notebooks/nb_00_setup.py`.
 4. Attach the notebook to serverless compute or another Unity Catalog-enabled cluster.
 5. Set the widgets:
-   - `catalog`: `rideflow_dev`.
+   - `catalog`: `lakeride_dev`.
    - `contracts_root`: the workspace path of the Git folder's `contracts` folder, for example `/Workspace/Users/<you>/<repo>/contracts`.
    - `environment`: `dev`, the only environment the registries define.
    - `catalog_storage_root`: blank, unless your metastore has no default storage.
 6. Select **Run All**.
 
-The domain catalogs are named `rideflow_dev_<domain>` by `domain_catalog_prefix` in each `_system.yaml`. The notebook is idempotent, so it is safe to run again.
+The domain catalogs are named `lakeride_dev_<domain>` by `domain_catalog_prefix` in each `_system.yaml`. The notebook is idempotent, so it is safe to run again.
 
 ## Generate and process data
 
@@ -46,7 +46,7 @@ The notebook creates Unity Catalog objects at runtime. Remove them when finished
 
 ```bash
 for domain in business marketing marketplace operations payments reference shared; do
-  databricks catalogs delete "rideflow_dev_${domain}" --force -p rideflow_dev
+  databricks catalogs delete "lakeride_dev_${domain}" --force -p lakeride_dev
 done
 ```
 

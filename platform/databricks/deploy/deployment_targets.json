@@ -4,12 +4,12 @@
     "dev": {
       "catalog_layout": "per_domain",
       "compute": "serverless",
-      "container": "rideflow_dev",
+      "container": "lakeride_dev",
       "engine_version": "1.85.1",
       "engine_wheel": null,
-      "landing_root": "/Volumes/rideflow_dev_{domain}/files/landing/{system}",
-      "log_root": "/Volumes/rideflow_dev_{domain}/files/lakelogic_logs",
-      "project_root": "/Workspace/Shared/lakelogic-rideflow-databricks-governed-lakehouse/dev",
+      "landing_root": "/Volumes/lakeride_dev_{domain}/files/landing/{system}",
+      "log_root": "/Volumes/lakeride_dev_{domain}/files/lakelogic_logs",
+      "project_root": "/Workspace/Shared/lakeride-mobility-databricks-governed-lakehouse/dev",
       "secret_name": null,
       "secret_scope": null
     }

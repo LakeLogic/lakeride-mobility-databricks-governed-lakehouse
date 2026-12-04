@@ -1,6 +1,6 @@
 # LakeRide: A governed mobility data mesh on Databricks
 
-> Formerly **RideFlow**. The project was renamed LakeRide on 2026-12-04; old links redirect here. Contract, catalog and table names still use `rideflow` until the rebrand reaches the code.
+> Formerly **RideFlow**. The project was renamed LakeRide on 2026-12-04; old links redirect here.
 
 **Build a decentralised Databricks lakehouse with shared governance.**
 
@@ -10,20 +10,20 @@ Every new source adds engineering work. When teams build ingestion, transformati
 
 **LakeLogic Core standardises ingestion, transformation, validation and materialisation through executable data contracts.** Schemas, ownership, quality rules and service levels sit alongside processing definitions. Agreed metrics and business concepts give people and AI agents shared definitions to work from.
 
-RideFlow is a fictional ride-hailing business spanning seven domains and Bronze, Silver and Gold layers. It processes CSV, JSON, PDFs, images and Word documents through batch pipelines and Spark Structured Streaming, using Unity Catalog for governance, Delta Lake for storage and Databricks Workflows for orchestration.
+LakeRide is a fictional ride-hailing business spanning seven domains and Bronze, Silver and Gold layers. It processes CSV, JSON, PDFs, images and Word documents through batch pipelines and Spark Structured Streaming, using Unity Catalog for governance, Delta Lake for storage and Databricks Workflows for orchestration.
 
 ## Architecture
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/rideflow_architecture_dark.png">
-  <img alt="RideFlow architecture: domains publish data products into a shared Unity Catalog substrate, governed by contracts as code" src="docs/images/rideflow_architecture_light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/lakeride_architecture_dark.png">
+  <img alt="LakeRide architecture: domains publish data products into a shared Unity Catalog substrate, governed by contracts as code" src="docs/images/lakeride_architecture_light.png">
 </picture>
 
 Domains maintain their own contract trees and publish products in separate catalogs. Shared Gold products consume outputs across domain boundaries; reusable drivers and deployment tooling provide the common platform.
 
-<img src="docs/images/databricks_unity_catalog_domains.png" alt="Unity Catalog after a run: one catalog per domain (rideflow_dev_business, rideflow_dev_marketing, rideflow_dev_marketplace, rideflow_dev_operations and more); the operations catalog holds bronze, files, gold, lakelogic, quarantine and silver schemas" width="340">
+<img src="docs/images/databricks_unity_catalog_domains.png" alt="Unity Catalog after a run, filtered to lakeride_dev: one catalog per domain (business, marketing, marketplace, operations, payments, reference, shared); the marketplace catalog holds bronze, files, gold, lakelogic, quarantine and silver schemas" width="340">
 
-*RideFlow reference project · synthetic data. In Databricks after a run: one Unity Catalog catalog per domain, each with its own layer, quarantine and run-log schemas.*
+*LakeRide reference project · synthetic data. In Databricks after a run: one Unity Catalog catalog per domain, each with its own layer, quarantine and run-log schemas.*
 
 **Why this is a mesh pattern:** domain-local definitions, consumer-facing products, reusable platform execution and shared governance conventions. Catalog separation and declared owners do not automatically establish team permissions; configure Unity Catalog grants and review responsibilities explicitly.
 
@@ -65,7 +65,7 @@ Then run **`pl_data_00_mesh_orchestrator`** in Databricks Workflows.
 
 ![The mesh orchestrator run: every system's job succeeded, in dependency order](docs/images/databricks_mesh_orchestrator_run_graph.png)
 
-*RideFlow reference project · synthetic data. The orchestrator runs each system's job in dependency order: Business and Reference first, then the systems that read them.*
+*LakeRide reference project · synthetic data. The orchestrator runs each system's job in dependency order: Business and Reference first, then the systems that read them.*
 
 **See each system's lineage.** Every pipeline run renders its DAG in the notebook with `pipeline.visualize_dag()`: source, Bronze, Silver and Gold, with personal-data counts per table. Dependencies come from each contract's `source` and `links`, so tables in the same layer run in order (Salesforce facts after the dimensions they look up).
 
@@ -77,7 +77,7 @@ Then run **`pl_data_00_mesh_orchestrator`** in Databricks Workflows.
   <img alt="LakeLogic pipeline DAG for business / salesforce in a Databricks job run: a landing source feeds five Bronze and five Silver tables, which feed Gold dimensions and then the facts that read them" src="docs/images/databricks_pipeline_dag_light.png">
 </picture>
 
-*RideFlow reference project · synthetic data. The Salesforce silver run in Databricks, with the lineage cell fitted to width.*
+*LakeRide reference project · synthetic data. The Salesforce silver run in Databricks, with the lineage cell fitted to width.*
 
 </details>
 
@@ -99,9 +99,9 @@ The [guided walkthrough](docs/data-product-walkthrough.md) links the actual cont
 
 ## Evidence and limitations
 
-![Quarantine example](docs/images/databricks_quarantine_table.png)
+![Quarantined completed trips in Databricks, each row with the rule it broke and its category](docs/images/databricks_quarantine_table.png)
 
-*RideFlow reference project · synthetic data. Rows held in `quarantine_silver_rideflow_driver_profiles`, each with the rule it broke and its category. Use your deployment's tables and logs to verify the revision you run.*
+*LakeRide reference project · synthetic data. Rows held in `quarantine_silver_lakeride_trip_completed`, each with the rule it broke and its category. Use your deployment's tables and logs to verify the revision you run.*
 
 - Configured row failures may enter quarantine; dataset gates and execution errors can stop a run.
 - Contract definitions and CI checks are distinct from successful Databricks execution. Use dated runs and output checks for the exact revision deployed.

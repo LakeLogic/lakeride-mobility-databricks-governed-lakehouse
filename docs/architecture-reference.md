@@ -2,17 +2,17 @@
 
 [Back to the quickstart](../README.md)
 
-Detailed examples and repository layout for the RideFlow reference lakehouse.
+Detailed examples and repository layout for the LakeRide reference lakehouse.
 
 > Current inventory: 158 contracts across seven domains, including Business/Salesforce. There are 14 source-system trees plus the Shared registry. Some diagrams predate these additions; follow the README walkthrough and contract tree for the current scope.
 
 ## Reference estate
 
 ```text
-RideFlow · one Databricks lakehouse (Unity Catalog) · 7 domains · 14 source systems plus Shared
+LakeRide · one Databricks lakehouse (Unity Catalog) · 7 domains · 14 source systems plus Shared
 Source-processing domains use the medallion pattern: Bronze (raw, all-string, schema-flexible) → Silver (typed, cleaned, transformed, validated) → Gold (products)
 │
-├── Marketplace   (rideflow)                          ← shown expanded as the example
+├── Marketplace   (lakeride)                          ← shown expanded as the example
 │   ├── Bronze   raw · all-string · schema-flexible (evolves, keeps everything)
 │   │     driver_profiles · rider_profiles · driver_telemetry · rider_app_events
 │   │     trip_requests · trip_completed · trip_cancellations
@@ -33,11 +33,11 @@ Source-processing domains use the medallion pattern: Bronze (raw, all-string, sc
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/rideflow_architecture_dark.png">
-  <img alt="RideFlow architecture: domains publish data products into per-domain Unity Catalog catalogs, governed by contracts as code" src="images/rideflow_architecture_light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="images/lakeride_architecture_dark.png">
+  <img alt="LakeRide architecture: domains publish data products into per-domain Unity Catalog catalogs, governed by contracts as code" src="images/lakeride_architecture_light.png">
 </picture>
 
-*Seven RideFlow domains publish governed data products through Unity Catalog. LakeLogic Core applies
+*Seven LakeRide domains publish governed data products through Unity Catalog. LakeLogic Core applies
 the shared contract controls and records quarantine and run evidence.*
 
 
@@ -69,14 +69,14 @@ Contracts declare `depends_on` edges. LakeLogic builds the directed acyclic grap
 and processes products in dependency order, including dependencies within the
 same medallion layer.
 
-![LakeLogic renders the RideFlow pipeline DAG in Databricks](images/databricks_pipeline_dag.png)
+![LakeLogic renders the LakeRide pipeline DAG in Databricks](images/databricks_pipeline_dag.png)
 
 ### Cross-domain products
 
 Shared Gold products can consume products owned by other domains. Their declared
 dependencies preserve lineage across team boundaries.
 
-![RideFlow cross-domain lineage](images/cross_domain_lineage.png)
+![LakeRide cross-domain lineage](images/cross_domain_lineage.png)
 
 *The shared revenue and driver products depend on data owned by Payments,
 Marketplace, and Operations.*
@@ -92,7 +92,7 @@ surrogate keys, effective dates, current-version flags, and an unknown member.
 ## What gets created
 
 ```text
-One catalog per domain: rideflow_dev_<domain>
+One catalog per domain: lakeride_dev_<domain>
 ├── files                Volumes: `landing` (inbound source files) and `lakelogic_logs` (run logs)
 ├── bronze               Bronze Delta tables
 ├── silver               Silver Delta tables

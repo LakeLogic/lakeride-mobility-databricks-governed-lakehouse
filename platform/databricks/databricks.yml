@@ -1,5 +1,5 @@
 bundle:
-  name: rideflow-databricks-lakehouse
+  name: lakeride-databricks-lakehouse
 
 include:
 - resources/*.yml
@@ -16,7 +16,7 @@ variables:
   catalog:
     description: Passed to the notebooks as the target's catalog. Domain catalog names
       come from each _system.yaml (domain_catalog_prefix), not from this.
-    default: rideflow_dev
+    default: lakeride_dev
   landing_storage_root:
     description: Optional external storage for the landing Volumes (<root>/landing_<domain>). Blank
       (default) = managed Volumes inside Databricks; the seed job writes the sample files into them.
@@ -56,13 +56,13 @@ variables:
     default: ''
 
 workspace:
-  root_path: /Workspace/Shared/lakelogic-rideflow-databricks-governed-lakehouse/dev
+  root_path: /Workspace/Shared/lakeride-mobility-databricks-governed-lakehouse/dev
 
 targets:
   dev:
     default: true
     variables:
-      catalog: rideflow_dev
+      catalog: lakeride_dev
       metadata_reader: d30af1f7-37f5-4e84-b35e-985580180224  # lakelogic-ci
       # Blank = the metastore's own storage. If your metastore has no storage root, setup needs a
       # location for each catalog it creates: pass yours at deploy time rather than committing it,
@@ -74,4 +74,4 @@ targets:
       telemetry_key_scope: ''
       telemetry_key_secret: ''
     workspace:
-      root_path: /Workspace/Shared/lakelogic-rideflow-databricks-governed-lakehouse/dev
+      root_path: /Workspace/Shared/lakeride-mobility-databricks-governed-lakehouse/dev

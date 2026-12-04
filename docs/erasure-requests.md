@@ -29,7 +29,7 @@ Run with the defaults to plan. A dry run counts matching rows in each table and
 records the outcome `planned`. Nothing is changed.
 
 ```bash
-databricks bundle run erasure -t dev -p rideflow_dev \
+databricks bundle run erasure -t dev -p lakeride_dev \
   --params subject_column=rider_id,subject_ids=rid_123
 ```
 

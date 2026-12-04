@@ -22,7 +22,7 @@ model:
   - name: driver_id
     type: string
     required: true
-    description: RideFlow driver the record belongs to.
+    description: LakeRide driver the record belongs to.
   - name: holder_name
     type: string
     required: false
