@@ -1,13 +1,12 @@
 version: 1.0.0
-
 info:
   title: Bronze — Salesforce Accounts
-  description: Salesforce account records landed as delivered, one row per account per load.
+  description: Salesforce account records landed as delivered, one row per account
+    per load.
   target_layer: bronze
   table_name: '{bronze_layer}_salesforce_accounts'
   domain: business
   system: salesforce
-
 model:
   fields:
   - name: attributes
@@ -57,7 +56,41 @@ model:
   - name: IsDeleted
     type: boolean
     description: Whether the record is in the Salesforce recycle bin.
-
+  - name: loyalty_tier
+    type: string
+    description: Loyalty tier assigned to the account (for example standard, silver,
+      gold or platinum). Null when the account has no tier assigned.
+    pii: false
+  - name: annual_revenue_band
+    type: text
+    description: Annual revenue band for the account, sourced from the Salesforce
+      Account object and passed through unchanged.
+    pii: false
+  - name: account_region
+    type: string
+    description: Account region as sent by Salesforce on the account object (BillingState
+      region).
+    pii: false
+  - name: account_health_note
+    type: string
+    description: Account health note carried over from the Salesforce account record;
+      free text, not validated against a fixed list of values.
+    pii: false
+  - name: industry_code
+    type: string
+    description: Industry classification code for the account, carried from Salesforce
+      via bronze.
+    pii: false
+  - name: contract_end_date
+    type: date
+    description: Date on which the account's contract ends, as sent by the source
+      system.
+    pii: false
+  - name: renewal_date
+    type: date
+    description: Account renewal date, carried from the Salesforce Account object
+      in bronze.
+    pii: false
 source:
   type: landing
   path: '{landing_root}/accounts'
@@ -66,11 +99,8 @@ source:
     format: y_%Y/m_%m/d_%d
   load_mode: incremental
   watermark_strategy: pipeline_log
-
 primary_key:
 - Id
-
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
-
 dataset: bronze_salesforce_accounts

@@ -1,0 +1,9 @@
+# Written by LakeLogic on every delivery. It names the LakeLogic project this repository
+# was delivered from, so "Upgrade a LakeLogic estate" can continue that project.
+# It holds no secret. Keep it, or the next upgrade starts a new project.
+schema: lakelogic.project/v1
+project_id: snap-660d86949f504403
+project_name: Agent flow check (Claude)
+revision: chv1:6b6dfd54392ec534c65010e2182abe06e465c435ef40501205d56501606d7e5d
+seal: sha256:a9b59da7aedcef4e14b200c0880f3cf9c22f35f7430eb362dd86e8f29890a9e5
+snapshot: snap-660d86949f504403
