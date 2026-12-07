@@ -13,8 +13,7 @@ model:
   - name: accounts_sk
     type: string
     required: false
-    description: 'Surrogate key: sha256 of the business key and the version start,
-      written by the materializer; ''-1'' is the unknown member.'
+    description: 'Surrogate key: sha256 of the business key and the version start, written by the materializer; ''-1'' is the unknown member.'
   - name: Id
     type: string
     required: true
@@ -72,6 +71,16 @@ model:
     required: true
     description: Source system this row came from
 
+  - name: contract_end_date
+    type: date
+    required: false
+    description: Date on which the account's contract ends, passed through from silver.
+    pii: false
+  - name: renewal_date
+    type: date
+    required: false
+    description: Account renewal date, carried from silver salesforce accounts.
+    pii: false
 dataset: gold_dim_accounts
 
 primary_key:

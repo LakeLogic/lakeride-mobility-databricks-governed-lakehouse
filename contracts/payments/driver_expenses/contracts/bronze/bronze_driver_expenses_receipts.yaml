@@ -83,7 +83,7 @@ model:
 
 source:
   type: landing
-  path: '{landing_root}/receipts/**/*.jpg'
+  path: '{landing_root}/receipts/**/*.png'
   format: image
   partition:
     format: y_%Y/m_%m/d_%d

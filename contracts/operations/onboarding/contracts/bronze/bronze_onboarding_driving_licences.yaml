@@ -75,7 +75,7 @@ model:
 
 source:
   type: landing
-  path: '{landing_root}/driving_licences/**/*.jpg'
+  path: '{landing_root}/driving_licences/**/*.png'
   format: image
   partition:
     format: y_%Y/m_%m/d_%d

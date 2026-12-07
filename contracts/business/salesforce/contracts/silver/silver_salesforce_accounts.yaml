@@ -72,6 +72,86 @@ model:
     required: false
     description: Whether the record is in the Salesforce recycle bin.
 
+  - name: loyalty_tier
+    type: string
+    required: false
+    description: Loyalty tier assigned to the account (for example standard, silver, gold or platinum). Null when the account has no tier assigned.
+    pii: false
+  - name: customer_segment
+    type: string
+    required: false
+    description: Account segment used for sales and reporting breakdowns, such as Enterprise, Mid-Market or SMB.
+    pii: false
+  - name: account_source
+    type: text
+    required: false
+    description: Where the account originated, as recorded for the account (for example the originating channel or system).
+    pii: false
+  - name: account_tier_note
+    type: string
+    required: false
+    description: Free-text note explaining why the account sits in its current tier.
+    pii: false
+  - name: account_owner_note
+    type: string
+    required: false
+    description: Free-text note maintained by the account owner on the Salesforce account record.
+    pii: false
+  - name: account_tier_label
+    type: string
+    required: false
+    description: Human-readable tier label for the account (for example the display form of the account tier).
+    pii: false
+  - name: account_tier_code
+    type: string
+    required: false
+    description: Tier code assigned to the account in Salesforce (for example the account tier or segment code).
+    pii: false
+  - name: annual_revenue_band
+    type: text
+    required: false
+    description: Annual revenue band for the account, sourced from the Salesforce Account object and passed through unchanged.
+    pii: false
+  - name: churn_risk_flag
+    type: boolean
+    required: false
+    description: Indicates whether the account is considered at risk of churn, derived in silver from the account status value.
+    pii: false
+  - name: account_region
+    type: string
+    required: false
+    description: Account region as sent by Salesforce on the account object (BillingState region).
+    pii: false
+  - name: account_rating_note
+    type: string
+    required: false
+    description: Free-text note explaining the account's rating, carried on the silver account record for analysts and downstream reporting.
+    pii: false
+  - name: account_health_note
+    type: string
+    required: false
+    description: Account health note carried over from the Salesforce account record; free text, not validated against a fixed list of values.
+    pii: false
+  - name: industry_code
+    type: string
+    required: false
+    description: Industry classification code for the account, carried from Salesforce via bronze.
+    pii: false
+  - name: contract_end_date
+    type: date
+    required: false
+    description: Date on which the account's contract ends, as sent by the source system.
+    pii: false
+  - name: renewal_date
+    type: date
+    required: false
+    description: Account renewal date, carried from the Salesforce Account object in bronze.
+    pii: false
+  - name: account_notes_summary
+    type: string
+    required: false
+    description: Optional summary built in silver by joining Industry and Type with ' / '; null when both are null.
+    pii: false
 primary_key:
 - Id
 
