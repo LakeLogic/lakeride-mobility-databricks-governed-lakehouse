@@ -36,6 +36,10 @@ model:
     required: false
     description: The currency in which the payout was made. Needed to interpret the
       amount and for financial reporting.
+  - name: country_code
+    type: string
+    required: true
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: status
     type: string
     required: true
@@ -128,3 +132,7 @@ source:
 
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+materialization:
+  partition_by:
+  - country_code

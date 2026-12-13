@@ -43,6 +43,9 @@ model:
     type: string
     description: Market or city where the cancelled trip took place, enabling regional
       comparison of cancellation trends.
+  - name: country_code
+    type: string
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: requested_at
     type: string
     description: Date and time the trip was originally requested, providing the starting

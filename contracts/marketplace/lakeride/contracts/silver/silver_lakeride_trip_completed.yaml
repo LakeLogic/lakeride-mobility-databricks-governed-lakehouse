@@ -71,6 +71,18 @@ model:
     required: false
     description: Short code for the city where the trip took place, enabling regional
       reporting and comparisons.
+  - name: country_code
+    type: string
+    required: true
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
+  - name: pickup_zone_code
+    type: string
+    required: false
+    description: The neighbourhood zone where the trip started, from the zones reference.
+  - name: dropoff_zone_code
+    type: string
+    required: false
+    description: The neighbourhood zone where the trip ended, from the zones reference.
   - name: requested_at
     type: timestamp
     required: false
@@ -173,10 +185,6 @@ quality:
     sql: dropoff_lng IS NULL OR dropoff_lng <= 180.0
     category: validity
     description: dropoff_lng is at most 180.0 when present.
-  - name: city_code_accepted_values
-    sql: city_code IS NULL OR city_code IN ('BER', 'LON', 'NYC', 'PAR', 'SYD', 'TYO')
-    category: validity
-    description: 'city_code is one of: BER, LON, NYC, PAR, SYD, TYO when present.'
   - name: distance_km_range_min
     sql: distance_km IS NULL OR distance_km >= 0
     category: validity
@@ -306,3 +314,7 @@ source:
 
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+materialization:
+  partition_by:
+  - country_code

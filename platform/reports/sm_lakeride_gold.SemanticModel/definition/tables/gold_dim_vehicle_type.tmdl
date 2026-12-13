@@ -1,0 +1,36 @@
+/// Vehicle types.
+/// From contracts/reference/internal/contracts/gold/gold_dim_vehicle_type.yaml.
+table gold_dim_vehicle_type
+	lineageTag: b760b569-8e74-5500-bf07-965b2fa2bad8
+
+	/// Key of the vehicle type.
+	column vehicle_type_sk
+		dataType: string
+		sourceColumn: vehicle_type_sk
+		summarizeBy: none
+		isKey
+		isHidden
+
+	/// Vehicle type.
+	column vehicle_type_name
+		dataType: string
+		sourceColumn: vehicle_type_name
+		summarizeBy: none
+
+	/// Product tier.
+	column product_tier
+		dataType: string
+		sourceColumn: product_tier
+		summarizeBy: none
+
+	partition gold_dim_vehicle_type = m
+		mode: directQuery
+		source =
+				let
+					Source = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+					Catalog = Source{[Name = DatabricksCatalogPrefix & "_reference", Kind = "Database"]}[Data],
+					Schema = Catalog{[Name = "gold", Kind = "Schema"]}[Data],
+					Table = Schema{[Name = "gold_dim_vehicle_type", Kind = "Table"]}[Data],
+					Result = Table.SelectColumns(Table, {"vehicle_type_sk", "vehicle_type_name", "product_tier"})
+				in
+					Result

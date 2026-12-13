@@ -13,6 +13,8 @@ info:
   table_name: '{gold_layer}_fact_trip_completed'
   system: lakeride
   domain: marketplace
+  data_product: ride_demand_and_fulfilment
+  data_product_output: gold_fact_trip_completed
 
 model:
   fields:
@@ -113,6 +115,10 @@ model:
     type: date
     required: false
     description: 'Partition column: the calendar date of `dropoff_at`.'
+  - name: country_code
+    type: string
+    required: true
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: system
     type: string
     required: true
@@ -181,6 +187,7 @@ transformations:
       COALESCE(d2.rider_profiles_sk, '-1') AS rider_sk,
       COALESCE(d3.city_master_sk, '-1') AS city_sk,
       COALESCE(d4.payment_method_sk, '-1') AS payment_method_sk,
+      r.country_code,
       CAST(r.dropoff_at AS DATE) AS dropoff_date
     FROM source r
     LEFT JOIN gold_dim_driver_profiles d1
@@ -227,6 +234,7 @@ materialization:
   fact:
     type: transaction
   partition_by:
+  - country_code
   - dropoff_date
 
 source:
@@ -239,30 +247,125 @@ metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 
 metrics:
-  - name: Completed trips
-    also_called: [trips, completed rides]
-    of: Trip
-    expression: COUNT(*)
-    additivity: additive
-    description: Trips that reached drop-off.
-  - name: Fare total
-    of: Trip
-    expression: SUM(total_fare_amount)
-    additivity: additive
-    description: Fares charged for completed trips, before tips.
-  - name: Tips total
-    also_called: [tips, gratuities]
-    of: Trip
-    expression: SUM(total_tip_amount)
-    additivity: additive
-    description: Tips riders added to completed trips.
-  - name: Average fare
-    of: Trip
-    expression: Fare total / Completed trips
-    additivity: non_additive
-    description: The average fare per completed trip.
-  - name: Average distance km
-    of: Trip
-    expression: AVG(total_distance_km)
-    additivity: non_additive
-    description: The average distance of a completed trip, in kilometres.
+- name: Completed trips
+  also_called:
+  - trips
+  - completed rides
+  of: Trip
+  expression: COUNT(*)
+  additivity: additive
+  description: Trips that reached drop-off.
+- name: Fare total
+  of: Trip
+  expression: SUM(total_fare_amount)
+  additivity: additive
+  description: Fares charged for completed trips, before tips.
+- name: Tips total
+  also_called:
+  - tips
+  - gratuities
+  of: Trip
+  expression: SUM(total_tip_amount)
+  additivity: additive
+  description: Tips riders added to completed trips.
+- name: Average fare
+  of: Trip
+  expression: Fare total / Completed trips
+  additivity: non_additive
+  description: The average fare per completed trip.
+- name: Average distance km
+  of: Trip
+  expression: AVG(total_distance_km)
+  additivity: non_additive
+  description: The average distance of a completed trip, in kilometres.
+- name: Average trip duration
+  also_called:
+  - trip length
+  - ride time
+  - journey duration
+  of: Trip
+  aggregation: avg
+  expr: total_duration_minutes
+  unit: minutes
+  additivity: non_additive
+  description: Typical length of a completed ride in minutes, used to compare service
+    levels and city performance.
+  date_column: dropoff_date
+  dimensions:
+  - trip_type
+  - city_sk
+  - payment_method_sk
+- name: Tip share of fare
+  also_called:
+  - tip rate
+  - gratuity rate
+  of: Trip
+  type: ratio
+  numerator: Tips total
+  denominator: Fare total
+  unit: '%'
+  additivity: non_additive
+  description: How much riders tip relative to what they are charged in fares.
+  date_column: dropoff_date
+  dimensions:
+  - payment_method_sk
+  - trip_type
+  - city_sk
+- name: Active drivers
+  also_called:
+  - distinct drivers
+  - drivers with trips
+  of: Driver
+  aggregation: count_distinct
+  expr: driver_sk
+  filter: driver_sk <> '-1'
+  additivity: non_additive
+  description: Number of different drivers who completed at least one trip in the
+    period.
+  date_column: dropoff_date
+  dimensions:
+  - city_sk
+  - trip_type
+- name: Active riders
+  also_called:
+  - distinct riders
+  - riding customers
+  of: Rider
+  aggregation: count_distinct
+  expr: rider_sk
+  filter: rider_sk <> '-1'
+  additivity: non_additive
+  description: Number of different riders who took at least one completed trip in
+    the period.
+  date_column: dropoff_date
+  dimensions:
+  - city_sk
+  - trip_type
+- name: Average rider rating
+  also_called:
+  - satisfaction score
+  - customer rating
+  of: Trip
+  aggregation: avg
+  expr: rider_rating
+  unit: rating points
+  additivity: non_additive
+  description: Average score riders give drivers, a signal of customer satisfaction.
+  date_column: dropoff_date
+  dimensions:
+  - trip_type
+  - city_sk
+- name: Average surge multiplier
+  also_called:
+  - surge factor
+  - surge level
+  of: Trip
+  aggregation: avg
+  expr: surge_multiplier
+  unit: x
+  additivity: non_additive
+  description: How strongly fares are scaled up by demand on an average trip.
+  date_column: dropoff_date
+  dimensions:
+  - city_sk
+  - trip_type

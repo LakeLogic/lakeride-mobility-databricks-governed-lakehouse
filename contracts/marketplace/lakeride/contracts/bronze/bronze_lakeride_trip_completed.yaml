@@ -61,6 +61,15 @@ model:
     type: string
     description: Short code for the city where the trip took place, enabling regional
       reporting and comparisons.
+  - name: country_code
+    type: string
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
+  - name: pickup_zone_code
+    type: string
+    description: The neighbourhood zone where the trip started, from the zones reference.
+  - name: dropoff_zone_code
+    type: string
+    description: The neighbourhood zone where the trip ended, from the zones reference.
   - name: requested_at
     type: string
     description: When the rider requested the trip, useful for measuring wait times

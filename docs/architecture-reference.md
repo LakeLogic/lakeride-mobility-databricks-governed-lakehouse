@@ -6,7 +6,7 @@
 
 **The idea.** Every table is defined once, in a contract. People, AI agents and the pipeline all read that contract, so the definition and the behaviour cannot drift apart. This page shows where the contract sits and what it drives.
 
-> Current inventory: 158 contracts across seven domains, including Business/Salesforce. There are 14 source-system trees plus the Shared registry. Some diagrams predate these additions; follow the README walkthrough and contract tree for the current scope. The counts are maintained by hand, so check them against `contracts/` before you quote them.
+> Current inventory: 163 contracts across seven domains, including Business/Salesforce. There are 14 source-system trees plus the Shared registry. Some diagrams predate these additions; follow the README walkthrough and contract tree for the current scope. The counts are maintained by hand, so check them against `contracts/` before you quote them.
 
 ## Reference estate
 
@@ -51,7 +51,7 @@ contracts keep dataset-specific rules beside the team that understands the data.
 
 Because the contract is the single source, an AI agent reads an owner, a rule or a relationship from the same file the pipeline runs, and proposes a change as a pull request. See [How AI agents work from it](../README.md#how-ai-agents-work-from-it).
 
-The repository contains 158 contracts across Marketplace, Marketing, Payments,
+The repository contains 163 contracts across Marketplace, Marketing, Payments,
 Operations, Business, Reference, and Shared. The examples include CSV, JSON, unstructured
 PDF input, external Python logic, cross-domain Gold products, row-level lineage
 tags, freshness and volume SLOs, and an engine-agnostic pipeline DAG.
@@ -160,6 +160,8 @@ platform/databricks/
 docs/                         Alternative setup and troubleshooting guides
   images/                     README screenshots and architecture diagrams
 platform/reports/             Power BI reports and semantic models
+  make_report.py              Writes the report files
+  deploy_to_fabric.py         Publishes the models and reports to a Fabric workspace
 platform/scripts/
   validate_release.py         Static checks used locally and in CI
 README.md                     Public overview and quickstart

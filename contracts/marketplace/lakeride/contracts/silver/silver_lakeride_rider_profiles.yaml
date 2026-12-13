@@ -61,6 +61,10 @@ model:
     required: false
     description: Short code for the city the rider is associated with. Supports regional
       reporting and local service operations.
+  - name: country_code
+    type: string
+    required: false
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: signup_date
     type: date
     required: false

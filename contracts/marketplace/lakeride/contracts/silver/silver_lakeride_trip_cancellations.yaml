@@ -50,6 +50,10 @@ model:
     required: false
     description: Market or city where the cancelled trip took place, enabling regional
       comparison of cancellation trends.
+  - name: country_code
+    type: string
+    required: true
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: requested_at
     type: timestamp
     required: false
@@ -106,3 +110,7 @@ source:
 
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+materialization:
+  partition_by:
+  - country_code

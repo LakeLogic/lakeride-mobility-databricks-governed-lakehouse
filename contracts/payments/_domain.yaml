@@ -82,11 +82,11 @@ cost:
 # ── Observatory Telemetry ────────────────────────────────────────────────────
 observatory:
   # Endpoint and key resolve from the env vars the notebooks set from the
-  # Databricks secret scope — never inline. Set `enabled: false` to opt out.
+  # From the platform secret store — never inline. Set `enabled: false` to opt out.
   enabled: true
   environments: [dev, prod, staging, local, local_polars]
-  endpoint: "${LAKELOGIC_OBSERVATORY_ENDPOINT}"
-  api_key: "${LAKELOGIC_API_KEY}"
+  endpoint: "${LAKELOGIC_CLOUD_ENDPOINT}"
+  api_key: "${LAKELOGIC_CLOUD_API_KEY}"
   emit_on: [success, partial, failed]
 
 # ── Compliance & Privacy ─────────────────────────────────────────────────────
@@ -118,3 +118,32 @@ retention:
   bronze: P7D
   silver: P90D
   gold: P7Y
+concepts:
+  Charge:
+    definition: Payment charges sourced from Stripe, each carrying a monetary amount
+      and currency so revenue can be reconciled across markets, along with a status
+      showing whether funds were actually collected and the type of payment method
+      used. Charges link to the rider and trip they paid for, and include sensitive
+      card details plus the customer's billing email and postal address, which are
+      flagged as personal and financial data to be masked. Free-form metadata is attached
+      at source and varies in content.
+    identifier: charge_id
+  Payout:
+    definition: Payouts sent from Stripe to bank accounts, each traced end to end
+      by a unique reference and linked to the driver or payee receiving the funds.
+      Records carry the money involved — amount and currency — along with the payout
+      status, the expected or actual arrival date in the bank account, and when the
+      payout was initiated. Recipient contact details and the last four digits of
+      the destination bank account are included, so the data identifies both the person
+      paid and where the money went.
+    identifier: payout_id
+  Receipt:
+    definition: 'One row per driver expense receipt'
+  Refund:
+    definition: Refunds issued against customer payments, each one traceable back
+      to the original charge and to the rider whose payment was returned. Records
+      the money refunded and its currency, the refund's current state, and the reasons
+      recorded for why the money went back. Identifiers, amounts and dates are largely
+      nullable and the date is held as text, so the coverage and format still need
+      confirming with the source owner.
+    identifier: refund_id

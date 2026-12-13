@@ -87,6 +87,10 @@ model:
     required: false
     description: Short code for the city where the driver operates. Used to group
       drivers by market for reporting and operations.
+  - name: country_code
+    type: string
+    required: false
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: signup_date
     type: date
     required: false
@@ -108,16 +112,6 @@ model:
     description: The date and time the driver's profile was last changed. Used to
       track how current the record is.
 
-  - name: driver_type
-    type: string
-    required: false
-    description: Classification of the driver as supplied by the source system; nullable.
-    pii: false
-  - name: rider_info
-    type: string
-    required: false
-    description: Free-text rider information supplied by the source system; nullable, not personal data.
-    pii: false
 primary_key:
 - driver_id
 

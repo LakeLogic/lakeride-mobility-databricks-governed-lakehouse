@@ -56,6 +56,14 @@ quality:
     category: completeness
     description: driver_id is always present (never null).
 
+transformations:
+# Licences print UK dates (30/05/2029), which the bronze extraction keeps as text. Rewritten to
+# an ISO date, with functions every engine has, so the contract stays portable.
+- phase: pre
+  derive:
+    field: expiry_date
+    sql: "CAST(CASE WHEN expiry_date LIKE '__/__/____' THEN concat(substr(expiry_date, 7, 4), '-', substr(expiry_date, 4, 2), '-', substr(expiry_date, 1, 2)) ELSE expiry_date END AS DATE)"
+
 dataset: silver_onboarding_driving_licences
 
 source:

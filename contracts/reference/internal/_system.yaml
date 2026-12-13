@@ -80,6 +80,10 @@ contracts:
   path: contracts/bronze/bronze_internal_city_master.yaml
   enabled: true
 - layer: bronze
+  entity: bronze_internal_zones
+  path: contracts/bronze/bronze_internal_zones.yaml
+  enabled: true
+- layer: bronze
   entity: bronze_internal_dim_cancellation_reason_seed
   path: contracts/bronze/bronze_internal_dim_cancellation_reason_seed.yaml
   enabled: true
@@ -117,6 +121,12 @@ contracts:
   enabled: true
   depends_on:
   - bronze_internal_city_master
+- layer: silver
+  entity: silver_internal_zones
+  path: contracts/silver/silver_internal_zones.yaml
+  enabled: true
+  depends_on:
+  - bronze_internal_zones
 - layer: silver
   entity: silver_internal_dim_cancellation_reason_seed
   path: contracts/silver/silver_internal_dim_cancellation_reason_seed.yaml

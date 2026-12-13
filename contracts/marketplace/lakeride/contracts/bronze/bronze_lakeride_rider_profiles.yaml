@@ -54,6 +54,9 @@ model:
     type: string
     description: Short code for the city the rider is associated with. Supports regional
       reporting and local service operations.
+  - name: country_code
+    type: string
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: signup_date
     type: string
     description: The date the rider created their Lakeride account. Useful for tracking

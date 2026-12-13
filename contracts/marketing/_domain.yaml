@@ -83,10 +83,10 @@ cost:
 observatory:
   enabled: true
   environments: [dev, prod, staging, local, local_polars]
-  # Resolved at runtime from LAKELOGIC_OBSERVATORY_ENDPOINT (set by the
+  # Resolved at runtime from LAKELOGIC_CLOUD_ENDPOINT (set by the
   # notebooks). Don't hardcode a port — it drifts as the local API moves.
-  endpoint: "${LAKELOGIC_OBSERVATORY_ENDPOINT}"
-  api_key: "${LAKELOGIC_API_KEY}"
+  endpoint: "${LAKELOGIC_CLOUD_ENDPOINT}"
+  api_key: "${LAKELOGIC_CLOUD_API_KEY}"
   emit_on: [success, partial, failed]
 
 # ── Compliance & Privacy ─────────────────────────────────────────────────────
@@ -120,9 +120,91 @@ products:
     - id: agg_acquisition_roi
       name: Google Ads Acquisition ROI
       kind: table
+  - id: cross_channel_campaign_performance
+    name: Cross-Channel Campaign Performance
+    description: Campaign performance across email and paid advertising channels for measuring reach, engagement and conversions.
+    lifecycle: proposed
+    expected_outputs:
+    - id: gold_fact_email_campaigns
+      name: Gold — Fact Email Campaigns
+      kind: table
+      required: true
+    - id: gold_meta_ads_fact_campaigns
+      name: Gold — Fact Campaigns (Meta Ads)
+      kind: table
+      required: true
+    - id: gold_google_ads_fact_campaigns
+      name: Gold — Fact Campaigns (Google Ads)
+      kind: table
+      required: true
+  - id: digital_behaviour_analytics
+    name: Digital Behaviour Analytics
+    description: Website and app activity together with the device, geography and event dimensions used to analyse visitor behaviour.
+    lifecycle: proposed
+    expected_outputs:
+    - id: gold_fact_sessions
+      name: Gold — Fact Sessions
+      kind: table
+      required: true
+    - id: gold_fact_app_events
+      name: Gold — Fact App Events
+      kind: table
+      required: true
+    - id: gold_dim_device_category
+      name: Gold — Dim Device Category
+      kind: table
+      required: true
+    - id: gold_dim_device_os
+      name: Gold — Dim Device Os
+      kind: table
+      required: true
+    - id: gold_dim_geo_country
+      name: Gold — Dim Geo Country
+      kind: table
+      required: true
 
 # Hold period per layer (Lakehouse Studio).
 retention:
   bronze: P7D
   silver: P90D
   gold: P7Y
+concepts:
+  Campaign:
+    definition: Daily performance figures for Google Ads campaigns, broken down by
+      ad group and showing impressions, clicks, spend, conversions and the monetary
+      value of those conversions, with amounts recorded in a stated currency. Each
+      record ties back to the campaign and ad group that generated it, and carries
+      the date the figures relate to so trends can be followed over time.
+  Push notification:
+    definition: Individual push notifications sent to customers as part of marketing
+      campaigns, recording which campaign each message belonged to and when it was
+      sent, delivered and opened, so engagement can be compared across campaigns and
+      device platforms. Each record is tied to a customer and to the device address
+      the message was delivered to, which makes the recipient and their phone or tablet
+      identifiable.
+    identifier: notification_id
+  Session:
+    definition: Visits to the website are recorded one row per session, capturing
+      when the visit began, how long it lasted and how many pages were viewed, along
+      with the entry page and the referring site, channel and named campaign that
+      brought the visitor there. Each session carries an anonymised visitor identifier,
+      a logged-in customer identifier where the person was signed in, and the network
+      address they connected from, which is personal data. Device type and country
+      of origin are also recorded to show how and from where customers reach the site.
+    identifier: session_id
+  App event:
+    definition: App activity from Google Analytics, capturing the actions users take
+      in the app, such as opening it or making a purchase, along with when each action
+      happened down to the moment and the calendar day. Each record ties to an anonymous
+      device-level identifier, and where a user is signed in, to a customer identifier
+      that links their activity across devices. The data also carries device and operating
+      system details, country and city location, app version, and personal data in
+      the form of device and network addresses that are not currently masked, so access
+      should be limited.
+  Email campaign:
+    definition: Email campaign performance records from HubSpot, one row per recipient
+      per campaign, capturing who was sent each mailing along with their email address
+      and name as personal contact data. Each record traces the recipient's engagement
+      timeline from send time through opens and link clicks, and flags whether the
+      message bounced or the recipient unsubscribed. Campaign identifiers, names and
+      subject lines let the business group and compare results across mailings.

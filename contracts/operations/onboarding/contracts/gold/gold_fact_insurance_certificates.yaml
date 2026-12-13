@@ -7,6 +7,8 @@ info:
   table_name: '{gold_layer}_fact_insurance_certificates'
   system: onboarding
   domain: operations
+  data_product: driver_compliance
+  data_product_output: gold_fact_insurance_certificates
 
 model:
   fields:
@@ -141,8 +143,8 @@ metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 
 metrics:
-  - name: Insurance certificates
-    of: Insurance certificate
-    expression: COUNT(*)
-    additivity: additive
-    description: Insurance certificates drivers supplied at onboarding.
+- name: Insurance certificates
+  of: Insurance certificate
+  expression: COUNT(*)
+  additivity: additive
+  description: Insurance certificates drivers supplied at onboarding.

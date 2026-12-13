@@ -25,7 +25,7 @@ LakeRide is a fictional ride-hailing business with synthetic data. The structure
 | --- | --- |
 | Domains | 7: Marketplace, Payments, Operations, Marketing, Business, Reference, Shared |
 | Registries | 15 `_system.yaml` files: 14 source systems plus Shared |
-| Contracts | 158, across Bronze, Silver and Gold |
+| Contracts | 163, across Bronze, Silver and Gold |
 | Governance | One Unity Catalog catalog per domain, with quarantine and run-log schemas |
 | Delivery | Databricks Asset Bundle, 22 jobs, one per system plus operations |
 | Runtime | [LakeLogic Core](https://github.com/LakeLogic/LakeLogic), spec in [Open Lakehouse Contract](https://github.com/LakeLogic/open-lakehouse-contract) |
@@ -185,6 +185,20 @@ A finished job is not proof. Check:
 </picture>
 
 </details>
+
+## Sample reports
+
+Five Power BI reports read the Gold tables through two semantic models, both in [`platform/reports/`](platform/reports/):
+
+| Report | What it answers |
+| --- | --- |
+| Executive (4 pages) | Revenue, take rate and completion, by day and city; refunds and cancellations; gross to net revenue step by step |
+| Campaign ROI | What the Google ads cost and what they brought back |
+| Acquisition cost | What a new rider costs, by campaign |
+| Channel spend | Where the marketing money goes |
+| Revenue by city | Revenue, refunds and trips for each city |
+
+Publish them to a Microsoft Fabric workspace with `deploy_to_fabric.py`. It needs your Databricks host and SQL warehouse path, and you add the Databricks sign-in to each semantic model afterwards. To change a report, edit `make_report.py` and run it again.
 
 ## Limits
 

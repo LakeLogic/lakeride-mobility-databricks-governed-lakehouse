@@ -94,6 +94,31 @@ contracts:
   - silver_lakeride_rider_profiles
   enabled: true
 - layer: gold
+  entity: gold_dim_campaign
+  path: contracts/gold/gold_dim_campaign.yaml
+  depends_on:
+  - silver_google_ads_campaigns
+  - silver_meta_ads_campaigns
+  - silver_hubspot_email_campaigns
+  enabled: true
+- layer: gold
+  entity: gold_dim_customer
+  path: contracts/gold/gold_dim_customer.yaml
+  depends_on:
+  - silver_lakeride_rider_profiles
+  - silver_lakeride_driver_profiles
+  enabled: true
+- layer: gold
+  entity: gold_fact_campaign_touch
+  path: contracts/gold/gold_fact_campaign_touch.yaml
+  depends_on:
+  - gold_dim_campaign
+  - gold_dim_customer
+  - silver_hubspot_email_campaigns
+  - silver_hubspot_push_notifications
+  - silver_google_analytics_sessions
+  enabled: true
+- layer: gold
   entity: gold_mart_marketplace_health
   path: contracts/gold/gold_mart_marketplace_health.yaml
   depends_on:
