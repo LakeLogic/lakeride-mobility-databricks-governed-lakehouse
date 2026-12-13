@@ -2,6 +2,8 @@
 
 [Back to the README](../README.md)
 
+**Read this when** you need to plan or apply a data-subject erasure request.
+
 > Use synthetic subjects in the demo. Review authorisation, target tables and
 > scope before processing real requests. A dry run is not completed erasure,
 > and lakehouse evidence does not establish deletion from sources or backups.
@@ -23,13 +25,15 @@ the subjects as job parameters. There is no request table.
 
 Only contracts that declare personal-data fields and contain `subject_column` are touched.
 
+Erasure is a deliberate, per-request action. Changing a contract does not run it. Someone has to start the job with `confirm=ERASE` and a `case_ref`.
+
 ## Plan first
 
 Run with the defaults to plan. A dry run counts matching rows in each table and
 records the outcome `planned`. Nothing is changed.
 
 ```bash
-databricks bundle run erasure -t dev -p rideflow_dev \
+databricks bundle run erasure -t dev -p lakeride_dev \
   --params subject_column=rider_id,subject_ids=rid_123
 ```
 

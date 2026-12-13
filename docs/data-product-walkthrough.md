@@ -2,7 +2,9 @@
 
 [Back to the README](../README.md)
 
-## Follow one data product
+**Read this when** you want to follow one product from contract to query, and see how a change is reviewed.
+
+## The product
 
 **Business question: how do trip demand, completion and revenue vary by city and day?**
 
@@ -10,8 +12,8 @@ The Shared marketplace-health mart combines Marketplace activity with Payments c
 
 | Step | Inspect | Learn |
 | --- | --- | --- |
-| Ingestion | [Marketplace registry](../contracts/marketplace/rideflow/_system.yaml) | Contract selection, bindings and environment settings |
-| Clean requests | [Silver trip requests](../contracts/marketplace/rideflow/contracts/silver/silver_rideflow_trip_requests.yaml) | Field checks, request-key deduplication and Delta streaming with `available_now` |
+| Ingestion | [Marketplace registry](../contracts/marketplace/lakeride/_system.yaml) | Contract selection, bindings and environment settings |
+| Clean requests | [Silver trip requests](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_trip_requests.yaml) | Field checks, request-key deduplication and Delta streaming with `available_now` |
 | Payment data | [Silver charges](../contracts/payments/stripe/contracts/silver/silver_stripe_charges.yaml) | A separately owned schema, quality checks and incremental configuration |
 | Shared output | [Marketplace-health mart](../contracts/shared/shared/contracts/gold/gold_mart_marketplace_health.yaml) | Cross-catalog links, aggregation, consistency rules and full-refresh overwrite |
 
@@ -24,7 +26,7 @@ After a successful run, check the resolved catalog and schema. With default nami
 ```sql
 SELECT kpi_date, city_code, requested_trips, completed_trips,
        cancellation_rate, gross_revenue_amount
-FROM rideflow_dev_shared.gold.gold_mart_marketplace_health
+FROM lakeride_dev_shared.gold.gold_mart_marketplace_health
 ORDER BY kpi_date DESC, city_code
 LIMIT 20;
 ```
@@ -33,10 +35,20 @@ Adjust identifiers for your deployment. A successful query or green workflow alo
 
 ### Try a reviewed change
 
+Both routes end in a pull request that a person reviews.
+
+**Route A: edit the contract yourself**
+
 1. Create a branch and inspect `trip_type_accepted_values` in the Silver request contract.
 2. Propose an accepted-value change and identify affected synthetic rows.
 3. Run configured validation, then execute the affected pipeline in isolated demo catalogs.
 4. Compare accepted rows, quarantine and run status before and after. Review before merging.
+
+**Route B: ask a data agent (LakeLogic Platform)**
+
+1. Describe the change in plain English, for example "accept a new trip type".
+2. Review the diff the agent proposes to the contract.
+3. Merge the pull request after review, run the affected pipeline, then compare accepted rows, quarantine and run status as in Route A.
 
 A quality-rule change is not necessarily a breaking schema change. Inspect [CI](../.github/workflows/validate.yml) and installed PR checks to see which assessments actually ran.
 
@@ -58,7 +70,13 @@ Configured row failures may enter quarantine while valid rows continue. Dataset 
 
 ## Adapt the pattern
 
-Start with one source and one consumer-facing product. Review its `_system.yaml`, contract tree and inherited defaults. Replace synthetic bindings with approved locations and runtime-managed secrets. Agree grain, owner, consumers, quality and service expectations. Review new dependencies, permissions and orchestration, then verify behaviour on the target platform.
+Start with one source and one consumer-facing product. Follow [Adapt it: add a source system](architecture-reference.md#adapt-it-add-a-source-system) for the steps, then:
+
+- Review its `_system.yaml`, contract tree and inherited defaults.
+- Replace synthetic bindings with approved locations and runtime-managed secrets.
+- Agree grain, owner, consumers, quality and service expectations.
+- Review new dependencies, permissions and orchestration.
+- Verify behaviour on the target platform.
 
 ## Verification and operating boundaries
 

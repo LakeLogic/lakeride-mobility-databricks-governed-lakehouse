@@ -12,7 +12,7 @@ ownership:
   contacts:
   - name: Growth Data Lead
     role: oncall
-    email: growth-data@rideflow.com
+    email: growth-data@lakeride.com
   cost_center: growth_marketing
   jira_project: MKTG
 

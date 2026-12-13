@@ -60,11 +60,11 @@ server:
 
 environments:
   dev:
-    project_root: /Workspace/Shared/lakelogic-rideflow-databricks-governed-lakehouse/dev
-    domain_catalog_prefix: rideflow_dev
-    log_path: /Volumes/rideflow_dev_{domain}/files/lakelogic_logs
+    project_root: /Workspace/Shared/lakeride-mobility-databricks-governed-lakehouse/dev
+    domain_catalog_prefix: lakeride_dev
+    log_path: /Volumes/lakeride_dev_{domain}/files/lakelogic_logs
     catalog: ${DATABRICKS_DEV_CATALOG}
-    ls_catalog: rideflow_dev
+    ls_catalog: lakeride_dev
     ls_schema: files
     ls_volume: landing
     ls_folder: ''
@@ -74,7 +74,7 @@ contracts:
   entity: gold_dim_driver_360
   path: contracts/gold/gold_dim_driver_360.yaml
   depends_on:
-  - silver_rideflow_driver_profiles
+  - silver_lakeride_driver_profiles
   - silver_checkr_background_checks
   - silver_stripe_payouts
   enabled: true
@@ -83,7 +83,7 @@ contracts:
   path: contracts/gold/gold_fact_revenue_daily.yaml
   depends_on:
   - silver_stripe_charges
-  - silver_rideflow_trip_completed
+  - silver_lakeride_trip_completed
   enabled: true
 - layer: gold
   entity: gold_mart_acquisition_cost
@@ -91,14 +91,14 @@ contracts:
   depends_on:
   - silver_google_ads_campaigns
   - silver_meta_ads_campaigns
-  - silver_rideflow_rider_profiles
+  - silver_lakeride_rider_profiles
   enabled: true
 - layer: gold
   entity: gold_mart_marketplace_health
   path: contracts/gold/gold_mart_marketplace_health.yaml
   depends_on:
-  - silver_rideflow_trip_requests
-  - silver_rideflow_trip_completed
-  - silver_rideflow_trip_cancellations
+  - silver_lakeride_trip_requests
+  - silver_lakeride_trip_completed
+  - silver_lakeride_trip_cancellations
   - silver_stripe_charges
   enabled: true

@@ -25,7 +25,7 @@ model:
       required: true
     - name: city_code
       type: string
-      description: RideFlow city code.
+      description: LakeRide city code.
       required: true
     - name: date_key
       type: integer
@@ -84,7 +84,7 @@ source:
   type: table
   # Primary fact is the request stream — every other metric is joined or
   # derived from it.
-  path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_rideflow_trip_requests"
+  path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_trip_requests"
   # Stays full (deliberate): an aggregate over its sources. An incremental batch
   # holds only new rows, so re-grouping it would overwrite a complete aggregate
   # with a partial one; the engine has no recompute-affected-keys mode.
@@ -134,7 +134,7 @@ transformations:
              COALESCE(rev.gross_revenue_amount,0.0)        AS gross_revenue_amount,
              COALESCE(rev.gross_revenue_amount,0.0) / NULLIF(req.active_riders,0) AS revenue_per_active_rider,
              CAST(COALESCE(req.active_riders,0) AS int)    AS active_riders,
-             'rideflow'                                    AS system
+             'lakeride'                                    AS system
       FROM keys k
       LEFT JOIN req ON req.kpi_date=k.kpi_date AND req.city_code=k.city_code
       LEFT JOIN tr  ON tr.kpi_date=k.kpi_date  AND tr.city_code=k.city_code
@@ -167,13 +167,13 @@ materialization:
 links:
   - name: mp_requests
     type: table
-    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_rideflow_trip_requests"
+    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_trip_requests"
   - name: mp_trips
     type: table
-    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_rideflow_trip_completed"
+    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_trip_completed"
   - name: mp_cancels
     type: table
-    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_rideflow_trip_cancellations"
+    path: "table:`{domain_catalog_prefix}_marketplace`.silver.silver_lakeride_trip_cancellations"
   - name: pay_charges
     type: table
     path: "table:`{domain_catalog_prefix}_payments`.silver.silver_stripe_charges"
@@ -190,11 +190,11 @@ upstream:
 
 downstream:
   - type: semantic_model
-    name: "sm_rideflow_gold"
+    name: "sm_lakeride_gold"
     platform: powerbi
     managed: false
     consumers:
       - type: report
-        name: "rpt_rideflow_executive"
+        name: "rpt_lakeride_executive"
         platform: powerbi
         managed: false

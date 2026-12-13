@@ -152,7 +152,7 @@ resources:
             telemetry_key_scope: '{{job.parameters.telemetry_key_scope}}'
             telemetry_key_secret: '{{job.parameters.telemetry_key_secret}}'
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
-      - task_key: ddl_marketplace_rideflow
+      - task_key: ddl_marketplace_lakeride
         depends_on:
         - task_key: provision
         notebook_task:
@@ -165,7 +165,7 @@ resources:
             contracts_root: ${workspace.file_path}/contracts
             environment: ${bundle.target}
             domain: marketplace
-            system: rideflow
+            system: lakeride
             storage_mode: catalog
             target_layers: bronze, silver
             ddl_only: 'true'

@@ -66,11 +66,11 @@ server:
 
 environments:
   dev:
-    project_root: /Workspace/Shared/lakelogic-rideflow-databricks-governed-lakehouse/dev
-    domain_catalog_prefix: rideflow_dev
-    log_path: /Volumes/rideflow_dev_{domain}/files/lakelogic_logs
+    project_root: /Workspace/Shared/lakeride-mobility-databricks-governed-lakehouse/dev
+    domain_catalog_prefix: lakeride_dev
+    log_path: /Volumes/lakeride_dev_{domain}/files/lakelogic_logs
     catalog: ${DATABRICKS_DEV_CATALOG}
-    ls_catalog: rideflow_dev
+    ls_catalog: lakeride_dev
     ls_schema: files
     ls_volume: landing
     ls_folder: ''

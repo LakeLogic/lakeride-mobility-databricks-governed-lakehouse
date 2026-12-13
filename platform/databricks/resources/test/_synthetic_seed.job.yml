@@ -143,7 +143,7 @@ resources:
             new_parent_ratio: '{{job.parameters.new_parent_ratio}}'
             loop_interval_minutes: '{{job.parameters.loop_interval_minutes}}'
             max_run_minutes: '{{job.parameters.max_run_minutes}}'
-      - task_key: marketplace_rideflow
+      - task_key: marketplace_lakeride
         notebook_task:
           notebook_path: ../../notebooks/nb_test_data_driver.py
           base_parameters:
@@ -154,7 +154,7 @@ resources:
             contracts_root: ${workspace.file_path}/contracts
             environment: ${bundle.target}
             domain: marketplace
-            system: rideflow
+            system: lakeride
             rows_per_table: '{{job.parameters.rows_per_table}}'
             entities: '{{job.parameters.entities}}'
             rows_per_entity: '{{job.parameters.rows_per_entity}}'

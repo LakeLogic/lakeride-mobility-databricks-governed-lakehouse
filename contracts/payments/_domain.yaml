@@ -12,7 +12,7 @@ ownership:
   contacts:
   - name: Finance Data Lead
     role: oncall
-    email: finance-data@rideflow.com
+    email: finance-data@lakeride.com
   cost_center: finance_ops
   jira_project: PAY
 

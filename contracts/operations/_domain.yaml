@@ -12,7 +12,7 @@ ownership:
   contacts:
   - name: Trust & Safety Data Lead
     role: oncall
-    email: trust-safety-data@rideflow.com
+    email: trust-safety-data@lakeride.com
   cost_center: trust_safety
   jira_project: OPS
 

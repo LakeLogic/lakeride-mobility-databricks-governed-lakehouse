@@ -1,4 +1,8 @@
-# Troubleshooting the RideFlow Databricks demo
+# Troubleshooting LakeRide on Databricks
+
+[Back to the README](../README.md)
+
+**Read this when** a deployment, a run or a clean-up does not behave as expected. The examples use Azure Databricks. On AWS or GCP, use your own workspace URL.
 
 ## Bundle root not found
 
@@ -11,7 +15,7 @@ unable to locate bundle root: databricks.yml not found
 Run every `databricks bundle` command from the repository's `platform/databricks/` directory:
 
 ```bash
-cd lakelogic-rideflow-databricks-governed-lakehouse/platform/databricks
+cd lakeride-mobility-databricks-governed-lakehouse/platform/databricks
 ls databricks.yml
 ```
 
@@ -28,13 +32,13 @@ stored credentials from older CLI versions are no longer used
 Re-authenticate and complete the browser login:
 
 ```bash
-databricks auth login --host https://<your-workspace>.azuredatabricks.net -p rideflow_dev
+databricks auth login --host https://<your-workspace>.azuredatabricks.net -p lakeride_dev
 ```
 
 Do not interrupt the browser flow. Alternatively, create a personal access token in **Workspace Settings > Developer > Access tokens** and configure it:
 
 ```bash
-databricks configure --host https://<your-workspace>.azuredatabricks.net --profile rideflow_dev
+databricks configure --host https://<your-workspace>.azuredatabricks.net --profile lakeride_dev
 ```
 
 If required as a last resort, preserve the file-based cache with `DATABRICKS_AUTH_STORAGE=plaintext`.
@@ -46,16 +50,16 @@ The bundle uses the default Databricks profile unless you specify another profil
 Pass the profile to every command:
 
 ```bash
-databricks bundle deploy -t dev -p rideflow_dev
-databricks bundle run setup -t dev -p rideflow_dev
+databricks bundle deploy -t dev -p lakeride_dev
+databricks bundle run setup -t dev -p lakeride_dev
 ```
 
-You can instead set `DATABRICKS_CONFIG_PROFILE=rideflow_dev` in the shell running the commands.
+You can instead set `DATABRICKS_CONFIG_PROFILE=lakeride_dev` in the shell running the commands.
 
 Verify the current identity before deployment:
 
 ```bash
-databricks -p rideflow_dev current-user me
+databricks -p lakeride_dev current-user me
 ```
 
 ## Profile conflicts with host
@@ -84,7 +88,7 @@ Typical causes are missing `CREATE CATALOG` permission or a workspace using Defa
 Use one of these approaches:
 
 1. Set the `catalog_storage_root` bundle variable to a storage location setup can use, then rerun setup.
-2. In Databricks, open **Catalog > Create catalog** and create the `rideflow_dev_<domain>` catalogs yourself, then rerun setup. Setup reuses catalogs that already exist.
+2. In Databricks, open **Catalog > Create catalog** and create the `lakeride_dev_<domain>` catalogs yourself, then rerun setup. Setup reuses catalogs that already exist.
 3. Ask an administrator to create the catalogs and grant the required permissions.
 
 To use other catalog names, see [Catalog configuration](catalog-configuration.md).
@@ -113,6 +117,26 @@ The repository wrappers can perform the recovery:
 
 They detect the mismatch, clear the stale local bundle state, and retry deployment.
 
+## A run failed or stopped
+
+Row failures that your contract allows go to quarantine and the run continues. Dataset gates, parsing errors and runtime failures can stop a run. Check, in this order:
+
+1. The failed task and its error output in Databricks Workflows.
+2. The run log of the system's domain catalog: `SELECT * FROM <domain catalog>.lakelogic.lakelogic_run_log LIMIT 20`.
+3. `quarantine.fail_on_quarantine` in the system's `_system.yaml`.
+
+## Quarantine holds more rows than expected
+
+Open `<domain catalog>.quarantine.quarantine_<table>`. Each row names the rule it broke. Compare the volume with `min_good_ratio` and `max_quarantine_ratio` in the domain's `_domain.yaml`. The seed job adds bad rows on purpose (`invalid_ratio` 0.1 and `duplicate_ratio` 0.05 by default), so some quarantine is expected on synthetic data.
+
+## The SLO job fails
+
+`pl_monitor_slo` runs with `fail_on_breach` set to `true` and does not retry. A failure means a freshness or row-count threshold was breached. Results are in `<domain catalog>.lakelogic.lakelogic_slo_checks`. The thresholds are under `slo` in the domain's `_domain.yaml`.
+
+## Run metadata goes somewhere you did not expect
+
+If `telemetry_endpoint` is set, run metadata is also sent to that endpoint. Check `databricks.yml` and your job parameters, and leave it blank to keep run logs in the lakehouse. See [Run without telemetry](catalog-configuration.md#run-without-telemetry).
+
 ## Bundle destroy leaves resources behind
 
 `bundle destroy` removes bundle-managed jobs and synced workspace files. It does not remove Unity Catalog objects created by the runtime setup notebook.
@@ -120,9 +144,9 @@ They detect the mismatch, clear the stale local bundle state, and retry deployme
 Remove both resource groups:
 
 ```bash
-databricks bundle destroy -t dev -p rideflow_dev
+databricks bundle destroy -t dev -p lakeride_dev
 for domain in business marketing marketplace operations payments reference shared; do
-  databricks catalogs delete "rideflow_dev_${domain}" --force -p rideflow_dev
+  databricks catalogs delete "lakeride_dev_${domain}" --force -p lakeride_dev
 done
 ```
 
@@ -131,16 +155,16 @@ If jobs or files remain because the bundle state was reset, remove them explicit
 Workspace files, under the bundle's `workspace.root_path` from `databricks.yml`:
 
 ```bash
-databricks workspace delete /Workspace/Shared/lakelogic-rideflow-databricks-governed-lakehouse/dev --recursive -p rideflow_dev
+databricks workspace delete /Workspace/Shared/lakeride-mobility-databricks-governed-lakehouse/dev --recursive -p lakeride_dev
 ```
 
 List the jobs whose names start with `[dev] pl_`, then delete the returned job IDs:
 
 ```bash
-databricks jobs list --output json -p rideflow_dev \
+databricks jobs list --output json -p lakeride_dev \
   | jq -r '.[] | select(.settings.name | startswith("[dev] pl_")) | .job_id'
 
-databricks jobs delete <job-id> -p rideflow_dev
+databricks jobs delete <job-id> -p lakeride_dev
 ```
 
 ## Verify before destructive cleanup
@@ -148,7 +172,7 @@ databricks jobs delete <job-id> -p rideflow_dev
 Inspect bundle resources before removal:
 
 ```bash
-databricks bundle summary -t dev -p rideflow_dev
+databricks bundle summary -t dev -p lakeride_dev
 ```
 
 The catalog deletion commands use `--force` and remove each catalog's schemas, Volumes, tables, and data. Confirm the catalog names before running them.
