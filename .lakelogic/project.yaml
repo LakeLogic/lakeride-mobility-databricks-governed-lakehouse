@@ -1,0 +1,9 @@
+# Written by LakeLogic on every delivery. It names the LakeLogic project this repository
+# was delivered from, so "Upgrade a LakeLogic estate" can continue that project.
+# It holds no secret. Keep it, or the next upgrade starts a new project.
+schema: lakelogic.project/v1
+project_id: snap-10ea4b776a9d47c4
+project_name: rideflow-databricks-lakehouse
+revision: chv1:21c3a1d8fe69f451ca1c580da1ea5311dc7505c71da7f938bb85a8398e3e629b
+seal: sha256:cc45389b8094842ec36e609e7afdf9a0ed08b4c27ddb0d9aa14997c83a68a6a9
+snapshot: snap-10ea4b776a9d47c4

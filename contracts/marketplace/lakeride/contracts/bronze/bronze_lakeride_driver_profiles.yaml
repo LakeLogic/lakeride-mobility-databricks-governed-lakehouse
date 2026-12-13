@@ -1,5 +1,4 @@
 version: 1.0.0
-
 info:
   title: Bronze — Lakeride Driver Profiles
   target_layer: bronze
@@ -92,7 +91,15 @@ model:
     type: string
     description: The date and time the driver's profile was last changed. Used to
       track how current the record is.
-
+  - name: driver_type
+    type: string
+    description: Classification of the driver as supplied by the source system; nullable.
+    pii: false
+  - name: rider_info
+    type: string
+    description: Free-text rider information supplied by the source system; nullable,
+      not personal data.
+    pii: false
 source:
   type: landing
   path: '{landing_root}/driver_profiles'
@@ -101,10 +108,8 @@ source:
     format: y_%Y/m_%m/d_%d/h_%H
   load_mode: incremental
   watermark_strategy: pipeline_log
-
 primary_key:
 - driver_id
-
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 
