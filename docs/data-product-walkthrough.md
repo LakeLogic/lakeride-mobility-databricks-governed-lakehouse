@@ -2,7 +2,9 @@
 
 [Back to the README](../README.md)
 
-## Follow one data product
+**Read this when** you want to follow one product from contract to query, and see how a change is reviewed.
+
+## The product
 
 **Business question: how do trip demand, completion and revenue vary by city and day?**
 
@@ -33,10 +35,20 @@ Adjust identifiers for your deployment. A successful query or green workflow alo
 
 ### Try a reviewed change
 
+Both routes end in a pull request that a person reviews.
+
+**Route A: edit the contract yourself**
+
 1. Create a branch and inspect `trip_type_accepted_values` in the Silver request contract.
 2. Propose an accepted-value change and identify affected synthetic rows.
 3. Run configured validation, then execute the affected pipeline in isolated demo catalogs.
 4. Compare accepted rows, quarantine and run status before and after. Review before merging.
+
+**Route B: ask a data agent (LakeLogic Platform)**
+
+1. Describe the change in plain English, for example "accept a new trip type".
+2. Review the diff the agent proposes to the contract.
+3. Merge the pull request after review, run the affected pipeline, then compare accepted rows, quarantine and run status as in Route A.
 
 A quality-rule change is not necessarily a breaking schema change. Inspect [CI](../.github/workflows/validate.yml) and installed PR checks to see which assessments actually ran.
 
@@ -58,7 +70,13 @@ Configured row failures may enter quarantine while valid rows continue. Dataset 
 
 ## Adapt the pattern
 
-Start with one source and one consumer-facing product. Review its `_system.yaml`, contract tree and inherited defaults. Replace synthetic bindings with approved locations and runtime-managed secrets. Agree grain, owner, consumers, quality and service expectations. Review new dependencies, permissions and orchestration, then verify behaviour on the target platform.
+Start with one source and one consumer-facing product. Follow [Adapt it: add a source system](architecture-reference.md#adapt-it-add-a-source-system) for the steps, then:
+
+- Review its `_system.yaml`, contract tree and inherited defaults.
+- Replace synthetic bindings with approved locations and runtime-managed secrets.
+- Agree grain, owner, consumers, quality and service expectations.
+- Review new dependencies, permissions and orchestration.
+- Verify behaviour on the target platform.
 
 ## Verification and operating boundaries
 

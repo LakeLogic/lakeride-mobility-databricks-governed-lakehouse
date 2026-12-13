@@ -2,6 +2,8 @@
 
 [Back to the README](../README.md)
 
+**Read this when** you need to plan or apply a data-subject erasure request.
+
 > Use synthetic subjects in the demo. Review authorisation, target tables and
 > scope before processing real requests. A dry run is not completed erasure,
 > and lakehouse evidence does not establish deletion from sources or backups.
@@ -22,6 +24,8 @@ the subjects as job parameters. There is no request table.
 | `case_ref` | The request this answers, for example a ticket ID |
 
 Only contracts that declare personal-data fields and contain `subject_column` are touched.
+
+Erasure is a deliberate, per-request action. Changing a contract does not run it. Someone has to start the job with `confirm=ERASE` and a `case_ref`.
 
 ## Plan first
 

@@ -1,5 +1,9 @@
 # Use different Unity Catalog catalogs
 
+[Back to the README](../README.md)
+
+**Read this when** you want to change catalog names, set bundle variables, grant permissions or run without telemetry.
+
 The demo uses one catalog per domain: `lakeride_dev_<domain>`. Each holds that domain's layer schemas, quarantine, run logs, and a `files` schema with the `landing` and `lakelogic_logs` Volumes. There is no separate platform catalog.
 
 ## Where the names come from
@@ -47,10 +51,24 @@ Every notebook takes the same core parameters:
 | `catalog_storage_root` | Managed location for a catalog setup creates. Blank uses the metastore's storage. |
 | `landing_storage_root` | External storage for the landing Volumes. Blank uses managed Volumes. |
 | `lakelogic_version`, `lakelogic_wheel`, `lakelogic_extras` | The LakeLogic install |
+| `metadata_reader` | Application ID of the service principal LakeLogic scans as. Setup grants it read access on each catalog. Blank grants nothing. Not a secret. Replace the value in the `dev` target with your own. |
+| `telemetry_endpoint` | Where run logs are also sent. Blank keeps run logs in the lakehouse. |
+| `telemetry_key_scope`, `telemetry_key_secret` | Databricks secret scope and secret name that hold the API key. The key is never stored in the bundle. |
+| `telemetry_endpoint_secret` | Secret name that holds the ingest URL, used when `telemetry_endpoint` is blank. |
 
 The jobs set `contracts_root` to `${workspace.file_path}/contracts` and `environment` to the bundle target. The bundle syncs `contracts/` into its workspace root.
 
 The `catalog` variable alone does not rename the domain catalogs. Those names come from the registry settings above.
+
+## Run without telemetry
+
+If `telemetry_endpoint` or `telemetry_endpoint_secret` is set, run metadata is also sent to a LakeLogic Platform endpoint. To keep everything in your lakehouse:
+
+1. Leave `telemetry_endpoint` blank. If `databricks.yml` sets a value, override it under `targets: dev: variables:`.
+2. Leave `telemetry_key_scope`, `telemetry_key_secret` and `telemetry_endpoint_secret` blank.
+3. Check the job parameters and any secret scope your workspace already defines, so no reporting destination remains configured.
+
+Run logs and quality results stay in each domain's `lakelogic` schema.
 
 ## Required permissions
 
@@ -77,7 +95,7 @@ Pass `-p lakeride_dev` to bundle commands or set `DATABRICKS_CONFIG_PROFILE=lake
 
 ## Clean up renamed catalogs
 
-Replace the default prefix in the deletion command:
+Replace the default prefix in the deletion command. It uses `--force` and deletes every schema, Volume and table in each catalog, so check the names first:
 
 ```bash
 for domain in business marketing marketplace operations payments reference shared; do

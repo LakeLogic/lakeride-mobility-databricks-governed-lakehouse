@@ -1,10 +1,12 @@
 # Architecture and reference
 
-[Back to the quickstart](../README.md)
+[Back to the README](../README.md)
 
-Detailed examples and repository layout for the LakeRide reference lakehouse.
+**Read this when** you want the detail behind the README: the reference estate, how the pieces fit, what gets created and where each file lives.
 
-> Current inventory: 158 contracts across seven domains, including Business/Salesforce. There are 14 source-system trees plus the Shared registry. Some diagrams predate these additions; follow the README walkthrough and contract tree for the current scope.
+**The idea.** Every table is defined once, in a contract. People, AI agents and the pipeline all read that contract, so the definition and the behaviour cannot drift apart. This page shows where the contract sits and what it drives.
+
+> Current inventory: 158 contracts across seven domains, including Business/Salesforce. There are 14 source-system trees plus the Shared registry. Some diagrams predate these additions; follow the README walkthrough and contract tree for the current scope. The counts are maintained by hand, so check them against `contracts/` before you quote them.
 
 ## Reference estate
 
@@ -47,6 +49,8 @@ Source-processing domains own Bronze, Silver, and Gold definitions. Shared produ
 settings can be inherited from `_domain.yaml` and `_system.yaml`; individual
 contracts keep dataset-specific rules beside the team that understands the data.
 
+Because the contract is the single source, an AI agent reads an owner, a rule or a relationship from the same file the pipeline runs, and proposes a change as a pull request. See [How AI agents work from it](../README.md#how-ai-agents-work-from-it).
+
 The repository contains 158 contracts across Marketplace, Marketing, Payments,
 Operations, Business, Reference, and Shared. The examples include CSV, JSON, unstructured
 PDF input, external Python logic, cross-domain Gold products, row-level lineage
@@ -69,7 +73,16 @@ Contracts declare `depends_on` edges. LakeLogic builds the directed acyclic grap
 and processes products in dependency order, including dependencies within the
 same medallion layer.
 
-![LakeLogic renders the LakeRide pipeline DAG in Databricks](images/databricks_pipeline_dag.png)
+The same rule orders whole systems. A system runs after every system it reads from:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/lakeride_delivery_run_order_dark.png">
+  <img alt="LakeRide run order: 15 systems in four dependency levels, from Reference and the first sources to the Shared products that read seven systems" src="images/lakeride_delivery_run_order_light.png">
+</picture>
+
+Inside one system, the run draws its own tables:
+
+![LakeLogic renders the LakeRide marketplace pipeline in Databricks: landing files feed Bronze, Silver and Gold tables](images/databricks_pipeline_dag.png)
 
 ### Cross-domain products
 
@@ -120,12 +133,6 @@ that deploys and runs them on Databricks:
 contracts/             Domain-owned contract trees
   business/                   Salesforce
   marketing/                  Google Ads, Google Analytics, HubSpot, and Meta Ads
-    <system>/
-      _system.yaml             System defaults and contract registry
-      contracts/
-        bronze/                Source-aligned ingestion contracts
-        silver/                Cleaned and conformed data products
-        gold/                  Business-facing facts, dimensions, and aggregates
   marketplace/                Trips, riders, drivers, telemetry, and pricing
   operations/                 Checkr, onboarding, trust and safety, Twilio, and Zendesk
   payments/                   Stripe and driver expenses
@@ -164,3 +171,89 @@ contains the platform-specific deployment and execution code. This boundary is
 intentional: a domain team can review its contracts without needing to understand
 the complete Asset Bundle, while the platform team can change deployment code
 without moving business rules into notebooks.
+
+Every domain folder has the same shape:
+
+```text
+contracts/<domain>/
+  _domain.yaml              Owner, SLOs, business concepts and relationships
+  <system>/
+    _system.yaml            System defaults and contract registry
+    contracts/
+      bronze/               Source-aligned ingestion contracts
+      silver/               Cleaned and conformed data products
+      gold/                 Business-facing facts, dimensions, and aggregates
+```
+
+## How configuration is inherited
+
+**Domain** sets ownership and service levels once.
+
+```yaml
+# contracts/marketplace/_domain.yaml
+ownership:
+  domain_owner: Platform Data Engineering
+  jira_project: MKTPL
+slo:
+  freshness:
+    silver:
+      max_delay_minutes: 180
+  quality:
+    min_good_ratio: 0.92
+    max_quarantine_ratio: 0.08
+```
+
+**System** sets where data lives and how each layer is written.
+
+```yaml
+# contracts/payments/stripe/_system.yaml
+quarantine:
+  enabled: true
+  fail_on_quarantine: false
+  include_error_reason: true
+storage:
+  quarantine_table_name: quarantine_{table}
+materialization:
+  bronze: { strategy: append, format: delta }
+  silver: { strategy: merge,  format: delta }
+  gold:   { strategy: merge,  format: delta }
+```
+
+**Contract** declares the fields and their rules.
+
+```yaml
+# contracts/shared/shared/contracts/gold/gold_dim_driver_360.yaml
+model:
+  fields:
+    - name: driver_id
+      type: string
+      required: true
+    - name: email
+      type: string
+      pii: true
+```
+
+## Conventions
+
+| Item | Pattern | Example |
+| --- | --- | --- |
+| Contract | `<layer>_<system>_<entity>` | `silver_stripe_charges` |
+| Gold products | `gold_dim_`, `gold_fact_`, `gold_mart_` | `gold_mart_marketplace_health` |
+| Catalog | `<domain_catalog_prefix>_<domain>` | `lakeride_dev_payments` |
+| Quarantine table | `quarantine_{table}` | `quarantine_silver_lakeride_trip_completed` |
+| Job | `pl_data_<domain>_<system>` | `pl_data_payments_stripe` |
+| Lineage columns | `_lakelogic_*` | `_lakelogic_run_id` |
+
+Each domain catalog holds `files` (landing and log Volumes), `bronze`, `silver`, `gold`, `quarantine` and `lakelogic` (run log, SLO results, retention and erasure evidence).
+
+## Adapt it: add a source system
+
+1. **Registry.** Copy a `_system.yaml` to `contracts/<domain>/<system>/` and set `source_system`, `storage` and `environments`.
+2. **Contracts.** Add Bronze, Silver and Gold files under `contracts/`. Register each in the `contracts:` list with `layer`, `entity`, `path` and `depends_on`.
+3. **Job.** Copy a job to `platform/databricks/resources/data/<domain>_<system>.job.yml` and change the `domain` and `system` tags and parameters.
+4. **Orchestration.** Add a task to `_mesh_orchestrator.job.yml` with its upstream systems. The tests do not check this, so review it by hand.
+5. **Check.** From `platform/databricks`, run `pytest tests/`. From the repository root, run `python platform/scripts/validate_release.py`.
+
+The tests confirm that every registered contract file exists, every system has a data job, every job is filed in its group, and every notebook it references exists.
+
+To use your own catalog names, change `domain_catalog_prefix`, `ls_catalog` and `log_path` in every `_system.yaml`. Keep them identical across systems, because Shared products read other domains' catalogs. See [catalog configuration](catalog-configuration.md).

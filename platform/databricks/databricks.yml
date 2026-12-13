@@ -42,7 +42,7 @@ variables:
     default: synthetic,pdf,documents
   telemetry_endpoint:
     description: LakeLogic run-log ingest URL. Blank = run logs stay in the lakehouse.
-    default: https://reimburse-stable-same.ngrok-free.dev/api/v1/operations/run-logs/ingest
+    default: ''
   telemetry_key_scope:
     description: Databricks secret scope holding the LakeLogic API key. The key is
       never stored here.

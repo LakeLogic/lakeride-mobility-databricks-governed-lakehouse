@@ -1,4 +1,8 @@
-# Troubleshooting the LakeRide Databricks demo
+# Troubleshooting LakeRide on Databricks
+
+[Back to the README](../README.md)
+
+**Read this when** a deployment, a run or a clean-up does not behave as expected. The examples use Azure Databricks. On AWS or GCP, use your own workspace URL.
 
 ## Bundle root not found
 
@@ -112,6 +116,26 @@ The repository wrappers can perform the recovery:
 ```
 
 They detect the mismatch, clear the stale local bundle state, and retry deployment.
+
+## A run failed or stopped
+
+Row failures that your contract allows go to quarantine and the run continues. Dataset gates, parsing errors and runtime failures can stop a run. Check, in this order:
+
+1. The failed task and its error output in Databricks Workflows.
+2. The run log of the system's domain catalog: `SELECT * FROM <domain catalog>.lakelogic.lakelogic_run_log LIMIT 20`.
+3. `quarantine.fail_on_quarantine` in the system's `_system.yaml`.
+
+## Quarantine holds more rows than expected
+
+Open `<domain catalog>.quarantine.quarantine_<table>`. Each row names the rule it broke. Compare the volume with `min_good_ratio` and `max_quarantine_ratio` in the domain's `_domain.yaml`. The seed job adds bad rows on purpose (`invalid_ratio` 0.1 and `duplicate_ratio` 0.05 by default), so some quarantine is expected on synthetic data.
+
+## The SLO job fails
+
+`pl_monitor_slo` runs with `fail_on_breach` set to `true` and does not retry. A failure means a freshness or row-count threshold was breached. Results are in `<domain catalog>.lakelogic.lakelogic_slo_checks`. The thresholds are under `slo` in the domain's `_domain.yaml`.
+
+## Run metadata goes somewhere you did not expect
+
+If `telemetry_endpoint` is set, run metadata is also sent to that endpoint. Check `databricks.yml` and your job parameters, and leave it blank to keep run logs in the lakehouse. See [Run without telemetry](catalog-configuration.md#run-without-telemetry).
 
 ## Bundle destroy leaves resources behind
 

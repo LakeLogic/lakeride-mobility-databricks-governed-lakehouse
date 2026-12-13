@@ -14,8 +14,9 @@ LakeRide grew city by city. Each team bought or built its own tools, and each to
 - A rule like "a refund can never exceed the charge" lives in someone's head or in one notebook, not anywhere the next engineer will find it.
 - When a feed is late, dashboards still show yesterday's figure with today's date on it.
 - Driver documents (licences, background checks, expense receipts) arrive as PDFs and photos. They hold personal data and are not governed like tables.
+- **AI agents inherit all of this.** Ask an agent "what is net revenue?" and it can only answer from what is written down. If the definition lives in someone's head, it guesses.
 
-The goal is not one central team doing everything. Each domain keeps owning its data; the platform gives every team the same way to describe, check and publish it.
+The goal is not one central team doing everything. Each domain keeps owning its data; the platform gives every team the same way to describe, check and publish it. The same definitions serve people and AI agents: one specification, read by both.
 
 ## Who owns what
 
@@ -23,9 +24,9 @@ The goal is not one central team doing everything. Each domain keeps owning its 
 | --- | --- | --- | --- |
 | Marketplace | Platform Data Engineering | LakeRide app | Trip requests and driver telemetry as streams; trips, cancellations, rider and driver profiles as CSV and JSON |
 | Payments | Finance Engineering | Stripe, driver expenses | Charges, refunds and payouts as CSV; expense receipts as images |
-| Operations | Operations | Onboarding, Checkr, Trust & Safety, Zendesk, Twilio | Driver documents as PDFs and images, incident reports as Word files, background checks, support tickets and SMS logs as CSV |
-| Marketing | Marketing | Google Ads, Meta Ads, Google Analytics, HubSpot | Campaign spend, app sessions, email and push results as CSV |
-| Business | Sales | Salesforce | Accounts, contacts, opportunities, contracts and cases as JSON |
+| Operations | Trust & Safety Team | Onboarding, Checkr, Trust & Safety, Zendesk, Twilio | Driver documents as PDFs and images, incident reports as Word files, background checks, support tickets and SMS logs as CSV |
+| Marketing | Growth Team | Google Ads, Meta Ads, Google Analytics, HubSpot | Campaign spend, app sessions, email and push results as CSV |
+| Business | Revenue Operations | Salesforce | Accounts, contacts, opportunities, contracts and cases as JSON |
 | Reference | Platform Data Engineering | Internal | Cities, vehicle types, dates and other shared lists as CSV |
 | Shared | Platform Data Engineering, for Finance and Operations consumers | — | Cross-domain products built from the others |
 
@@ -50,7 +51,7 @@ Each system lands its files in its own folder, moves through Bronze (as received
 
 ## Business ontology
 
-The systems above are where data comes from. The business map is what the business talks about: LakeRide's main concepts, their owners and the data contracts that hold them. The concepts and relationships are curated by hand; the identifier counts come from the contracts. Missing links are questions for the owning teams.
+The systems above are where data comes from. The business map is what the business talks about: LakeRide's main concepts, their owners and the data contracts that hold them. Concepts and relationships start as a curated proposal. When an owning team agrees one, it is recorded in that domain's `_domain.yaml` and arrives as a pull request. The identifier counts come from the contracts. Missing links are questions for the owning teams.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/lakeride_ontology_dark.svg">
@@ -84,16 +85,18 @@ The **identifier** is the entity's own key. The **canonical contract** is the La
 
 ### Relationships
 
-Each relationship is a business sentence with the keys that join it. None is confirmed yet by the owning teams; confirming one records it in that domain's `_domain.yaml`.
+Each relationship is a business sentence with the keys that join it. **Agreed** means the owning team has recorded it in `_domain.yaml`, sometimes with different wording. **Curated** means it is proposed here only.
 
 | Relationship | Joins on | Expected cardinality | Status |
 | --- | --- | --- | --- |
-| Rider books Trip | `rider_id` | one rider, many trips | curated |
-| Driver completes Trip | `driver_id` | one driver, many trips | curated |
+| Rider books Trip | `rider_id` | one rider, many trips | agreed, as *Rider takes Trip completed* |
+| Driver completes Trip | `driver_id` | one driver, many trips | agreed, as *Driver carries out Trip completed* |
 | Trip happens in City | `city_code` | one city, many trips | curated |
-| Charge pays for Trip | `trip_id` | one trip, at most one charge | curated |
+| Charge pays for Trip | `trip_id` | one trip, at most one charge | agreed, as *Trip completed is billed by Charge*, one to many. Reconcile the cardinality. |
 | Refund reverses part of Charge | `charge_id` | one charge, many refunds | curated |
 | Payout pays Driver | `driver_id` | one driver, many payouts; not linked to trips | curated |
+
+The registries record nine more agreed relationships: eight in Marketplace, such as *Driver is screened by Background check* and *Rider raises Support ticket*, and one in Operations. Two business concepts are also agreed: Business account and Daily FX rate. The curated relationships above are still open questions for the owners.
 
 ### Shared vocabulary
 
@@ -128,6 +131,8 @@ Finance's Monday report shows net revenue by city. The finance lead asks the que
 
 Open [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml). The answer is written down, not tribal: gross revenue is the sum of succeeded Stripe charges, joined to completed trips by `trip_id`; net revenue is gross minus succeeded refunds; one row per day, city and vehicle type, in GBP. Every amount is converted with that day's rate from `gold_fact_fx_rates_daily`; an amount with no rate is left out and counted in `unconverted_count`, never guessed.
 
+*Talking point:* an AI agent asked the same question can read this same file, so its answer matches what a person would find.
+
 ### 2. Who owns the inputs
 
 The charges come from Payments. Open [`payments/_domain.yaml`](../contracts/payments/_domain.yaml): the owner is Finance Engineering, with a named contact and alert channels. Trips come from Marketplace, owned by Platform Data Engineering. The revenue product itself sits in Shared: Platform Data Engineering builds and runs it, and Finance is the accountable business owner who signs off what "revenue" means.
@@ -159,11 +164,11 @@ Payments promises Bronze within two hours and Silver within five (`slo.freshness
 
 ### 6. Change it safely
 
-Finance wants to accept a new currency. That is a one-line change to the accepted-values rule in the Silver charges contract, made on a branch and reviewed in a pull request like any code change. The [walkthrough](data-product-walkthrough.md#try-a-reviewed-change) shows the steps.
+Finance wants to accept a new currency. That is a one-line change to the accepted-values rule in the Silver charges contract, made on a branch and reviewed in a pull request like any code change. The [walkthrough](data-product-walkthrough.md#try-a-reviewed-change) shows the steps. With LakeLogic Platform you can instead ask a data agent in plain English. It proposes the edit, the change arrives as a pull request, and a person reviews it the same way.
 
 ### The close
 
-Revenue is no longer a number someone produced. It has an owner, a written definition, checks on its inputs and on itself, a freshness promise, and a review process for changing any of them, and every team in the estate uses the same pattern.
+Revenue is no longer a number someone produced. It has an owner, a written definition, checks on its inputs and on itself, a freshness promise, and a review process for changing any of them, and every team in the estate uses the same pattern. People and AI agents read the same file.
 
 ## Other stories in the same estate
 

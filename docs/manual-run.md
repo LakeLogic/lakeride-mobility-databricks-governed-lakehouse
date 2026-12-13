@@ -1,4 +1,8 @@
-# Run the LakeRide demo step by step
+# Run LakeRide step by step
+
+[Back to the README](../README.md)
+
+**Read this when** you want to run the notebooks one at a time and inspect each stage.
 
 The `pl_data_00_mesh_orchestrator` job runs setup, seeds synthetic data, then runs every system in dependency order. This guide runs the same notebooks one at a time so you can inspect each stage.
 
@@ -67,7 +71,7 @@ target_layers = bronze, silver, gold
 
 Select **Run All**. LakeLogic resolves the declared dependencies and processes Bronze, Silver, and Gold in order. Rows that fail configured contract rules are routed to quarantine when policy allows the valid rows to continue.
 
-![Databricks pipeline run summary](images/data_mesh_pipeline_log.png)
+![Databricks run summary for the LakeRide marketplace Silver layer: each contract with its status, row count and duration](images/data_mesh_pipeline_log.png)
 
 The structured run log records contract status, row counts, engine, and duration for each stage.
 
@@ -90,6 +94,15 @@ LIMIT 20;
 
 Then select one of the tables returned by `SHOW TABLES IN quarantine` and inspect its failed rows and error context.
 
+Check the evidence as well as the tables:
+
+```sql
+SHOW TABLES IN lakelogic;
+SELECT * FROM lakelogic.lakelogic_run_log LIMIT 20;
+```
+
+The run log holds contract status, row counts and duration for each run. A finished job is not proof that the data is right.
+
 ## Run another domain
 
 Change `domain` and `system` in both drivers, for example `domain = payments` and `system = stripe`. Run the test-data driver, then the pipeline driver. Table names and dependencies are resolved from the contracts under `contracts/`.
@@ -104,13 +117,4 @@ databricks bundle run marketing_google_ads -t dev -p lakeride_dev
 
 ## Clean up
 
-If you deployed the bundle, run these commands from `platform/databricks/`:
-
-```bash
-databricks bundle destroy -t dev -p lakeride_dev
-for domain in business marketing marketplace operations payments reference shared; do
-  databricks catalogs delete "lakeride_dev_${domain}" --force -p lakeride_dev
-done
-```
-
-If you used only the notebooks, the catalog deletions are enough because no bundle-managed jobs or workspace files were deployed.
+See [Troubleshooting: bundle destroy leaves resources behind](troubleshooting.md#bundle-destroy-leaves-resources-behind). If you used only the notebooks, delete the domain catalogs. The commands there use `--force`, so check the names first.
