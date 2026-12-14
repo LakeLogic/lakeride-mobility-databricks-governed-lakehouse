@@ -41,6 +41,10 @@ model:
     required: false
     description: The currency in which the charge amount is denominated. Needed to
       interpret amounts correctly across markets.
+  - name: country_code
+    type: string
+    required: true
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: status
     type: string
     required: true
@@ -111,11 +115,9 @@ quality:
     description: 'currency is one of: AUD, CAD, CHF, CNY, EUR, GBP, JPY, USD when
       present.'
   - name: payment_method_type_accepted_values
-    sql: payment_method_type IS NULL OR payment_method_type IN ('basic', 'enterprise',
-      'premium', 'pro', 'standard')
+    sql: payment_method_type IS NULL OR payment_method_type IN ('apple_pay', 'bank_transfer', 'credit_card', 'debit_card', 'google_pay', 'paypal')
     category: validity
-    description: 'payment_method_type is one of: basic, enterprise, premium, pro,
-      standard when present.'
+    description: 'payment_method_type is one of: apple_pay, bank_transfer, credit_card, debit_card, google_pay, paypal when present.'
   - name: rider_id_not_null
     sql: rider_id IS NOT NULL
     category: completeness
@@ -151,3 +153,7 @@ source:
 
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+materialization:
+  partition_by:
+  - country_code

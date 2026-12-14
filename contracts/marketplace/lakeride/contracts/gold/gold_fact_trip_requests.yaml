@@ -12,6 +12,8 @@ info:
   table_name: '{gold_layer}_fact_trip_requests'
   system: lakeride
   domain: marketplace
+  data_product: ride_demand_and_fulfilment
+  data_product_output: gold_fact_trip_requests
 
 model:
   fields:
@@ -82,6 +84,10 @@ model:
     type: date
     required: false
     description: 'Partition column: the calendar date of `requested_at`.'
+  - name: country_code
+    type: string
+    required: true
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: system
     type: string
     required: true
@@ -137,6 +143,7 @@ transformations:
       COALESCE(d1.rider_profiles_sk, '-1') AS rider_sk,
       COALESCE(d2.city_master_sk, '-1') AS city_sk,
       COALESCE(d3.trip_type_sk, '-1') AS trip_type_sk,
+      r.country_code,
       CAST(r.requested_at AS DATE) AS requested_date
     FROM source r
     LEFT JOIN gold_dim_rider_profiles d1
@@ -175,6 +182,7 @@ materialization:
   fact:
     type: transaction
   partition_by:
+  - country_code
   - requested_date
 
 source:
@@ -187,19 +195,19 @@ metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 
 metrics:
-  - name: Trip requests
-    also_called: [requests, ride requests]
-    of: Trip request
-    expression: COUNT(*)
-    additivity: additive
-    description: Ride and delivery requests riders made, whether or not a trip followed.
-  - name: Estimated fare total
-    of: Trip request
-    expression: SUM(estimated_fare_total)
-    additivity: additive
-    description: The fares quoted to riders when they requested, summed.
-  - name: Average estimated fare
-    of: Trip request
-    expression: Estimated fare total / Trip requests
-    additivity: non_additive
-    description: The average fare quoted per request.
+- name: Trip requests
+  also_called: [requests, ride requests]
+  of: Trip request
+  expression: COUNT(*)
+  additivity: additive
+  description: Ride and delivery requests riders made, whether or not a trip followed.
+- name: Estimated fare total
+  of: Trip request
+  expression: SUM(estimated_fare_total)
+  additivity: additive
+  description: The fares quoted to riders when they requested, summed.
+- name: Average estimated fare
+  of: Trip request
+  expression: Estimated fare total / Trip requests
+  additivity: non_additive
+  description: The average fare quoted per request.

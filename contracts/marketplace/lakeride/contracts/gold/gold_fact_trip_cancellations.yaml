@@ -13,6 +13,8 @@ info:
   table_name: '{gold_layer}_fact_trip_cancellations'
   system: lakeride
   domain: marketplace
+  data_product: ride_demand_and_fulfilment
+  data_product_output: gold_fact_trip_cancellations
 
 model:
   fields:
@@ -67,6 +69,10 @@ model:
     type: date
     required: false
     description: 'Partition column: the calendar date of `cancelled_at`.'
+  - name: country_code
+    type: string
+    required: true
+    description: The ISO country (GB, IE, FR or NL) the record belongs to; tables are partitioned by it.
   - name: system
     type: string
     required: true
@@ -125,6 +131,7 @@ transformations:
       COALESCE(d2.rider_profiles_sk, '-1') AS rider_sk,
       COALESCE(d3.city_master_sk, '-1') AS city_sk,
       COALESCE(d4.cancellation_reason_sk, '-1') AS cancellation_reason_sk,
+      r.country_code,
       CAST(r.cancelled_at AS DATE) AS cancelled_date
     FROM source r
     LEFT JOIN gold_dim_driver_profiles d1
@@ -171,6 +178,7 @@ materialization:
   fact:
     type: factless
   partition_by:
+  - country_code
   - cancelled_date
 
 source:
@@ -183,9 +191,9 @@ metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 
 metrics:
-  - name: Cancelled trips
-    also_called: [cancellations]
-    of: Trip
-    expression: COUNT(*)
-    additivity: additive
-    description: Trips cancelled by the rider or the driver before pickup.
+- name: Cancelled trips
+  also_called: [cancellations]
+  of: Trip
+  expression: COUNT(*)
+  additivity: additive
+  description: Trips cancelled by the rider or the driver before pickup.
