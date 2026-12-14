@@ -63,6 +63,11 @@ server:
     schema_policy:
       # Silver keeps only the columns its contract's model declares.
       unknown_fields: drop
+  gold:
+    schema_policy:
+      # The same in Gold: a personal field Silver holds reaches Gold only when a Gold contract
+      # declares it.
+      unknown_fields: drop
 
 environments:
   dev:
