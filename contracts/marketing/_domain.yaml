@@ -111,100 +111,82 @@ silver_layer: silver
 gold_layer: gold
 
 # ── Data Products ──────────────────────────────────────────────────────────
-products:
-  - id: acquisition_performance
-    name: Acquisition Performance
-    description: Paid acquisition spend and return on investment by campaign.
-    lifecycle: active
-    expected_outputs:
-    - id: agg_acquisition_roi
-      name: Google Ads Acquisition ROI
-      kind: table
-  - id: cross_channel_campaign_performance
-    name: Cross-Channel Campaign Performance
-    description: Campaign performance across email and paid advertising channels for measuring reach, engagement and conversions.
-    lifecycle: proposed
-    expected_outputs:
-    - id: gold_fact_email_campaigns
-      name: Gold — Fact Email Campaigns
-      kind: table
-      required: true
-    - id: gold_meta_ads_fact_campaigns
-      name: Gold — Fact Campaigns (Meta Ads)
-      kind: table
-      required: true
-    - id: gold_google_ads_fact_campaigns
-      name: Gold — Fact Campaigns (Google Ads)
-      kind: table
-      required: true
-  - id: digital_behaviour_analytics
-    name: Digital Behaviour Analytics
-    description: Website and app activity together with the device, geography and event dimensions used to analyse visitor behaviour.
-    lifecycle: proposed
-    expected_outputs:
-    - id: gold_fact_sessions
-      name: Gold — Fact Sessions
-      kind: table
-      required: true
-    - id: gold_fact_app_events
-      name: Gold — Fact App Events
-      kind: table
-      required: true
-    - id: gold_dim_device_category
-      name: Gold — Dim Device Category
-      kind: table
-      required: true
-    - id: gold_dim_device_os
-      name: Gold — Dim Device Os
-      kind: table
-      required: true
-    - id: gold_dim_geo_country
-      name: Gold — Dim Geo Country
-      kind: table
-      required: true
-
 # Hold period per layer (Lakehouse Studio).
 retention:
   bronze: P7D
   silver: P90D
   gold: P7Y
+products:
+- id: acquisition_performance
+  name: Acquisition Performance
+  description: Ad spend against clicks, conversions and return, by day.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_agg_acquisition_roi
+    name: Gold — Agg Acquisition ROI
+    kind: table
+- id: ad_campaigns
+  name: Ad Campaigns
+  description: Search and social ad campaigns, by campaign and by day.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_google_ads_fact_campaigns
+    name: Gold — Fact Campaigns (Google Ads)
+    kind: table
+  - id: gold_google_ads_fact_campaigns_daily
+    name: Gold — Fact Campaigns Daily (Google Ads)
+    kind: table
+  - id: gold_meta_ads_fact_campaigns
+    name: Gold — Fact Campaigns (Meta Ads)
+    kind: table
+  - id: gold_meta_ads_fact_campaigns_daily
+    name: Gold — Fact Campaigns Daily (Meta Ads)
+    kind: table
+- id: rider_messaging
+  name: Email and Push Campaigns
+  description: Emails and push notifications sent, opened and clicked.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_email_campaigns
+    name: Gold — Fact Email Campaigns
+    kind: table
+  - id: gold_fact_push_notifications
+    name: Gold — Fact Push Notifications
+    kind: table
+  - id: gold_fact_push_notifications_daily
+    name: Gold — Fact Push Notifications Daily
+    kind: table
+  - id: gold_hubspot_dim_platform
+    name: Gold — Dim Platform (Hubspot)
+    kind: table
+- id: digital_behaviour_analytics
+  name: Digital Behaviour
+  description: Website sessions and app events, by device and country.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_sessions
+    name: Gold — Fact Sessions
+    kind: table
+  - id: gold_fact_sessions_daily
+    name: Gold — Fact Sessions Daily
+    kind: table
+  - id: gold_fact_app_events
+    name: Gold — Fact App Events
+    kind: table
+  - id: gold_dim_device_category
+    name: Gold — Dim Device Category
+    kind: table
+  - id: gold_dim_device_os
+    name: Gold — Dim Device Os
+    kind: table
+  - id: gold_dim_geo_country
+    name: Gold — Dim Geo Country
+    kind: table
+  - id: gold_google_analytics_dim_event_name
+    name: Gold — Dim Event Name
+    kind: table
+
 concepts:
-  Campaign:
-    definition: Daily performance figures for Google Ads campaigns, broken down by
-      ad group and showing impressions, clicks, spend, conversions and the monetary
-      value of those conversions, with amounts recorded in a stated currency. Each
-      record ties back to the campaign and ad group that generated it, and carries
-      the date the figures relate to so trends can be followed over time.
   Push notification:
-    definition: Individual push notifications sent to customers as part of marketing
-      campaigns, recording which campaign each message belonged to and when it was
-      sent, delivered and opened, so engagement can be compared across campaigns and
-      device platforms. Each record is tied to a customer and to the device address
-      the message was delivered to, which makes the recipient and their phone or tablet
-      identifiable.
+    definition: One marketing message sent to a rider's phone, with when it was delivered and opened.
     identifier: notification_id
-  Session:
-    definition: Visits to the website are recorded one row per session, capturing
-      when the visit began, how long it lasted and how many pages were viewed, along
-      with the entry page and the referring site, channel and named campaign that
-      brought the visitor there. Each session carries an anonymised visitor identifier,
-      a logged-in customer identifier where the person was signed in, and the network
-      address they connected from, which is personal data. Device type and country
-      of origin are also recorded to show how and from where customers reach the site.
-    identifier: session_id
-  App event:
-    definition: App activity from Google Analytics, capturing the actions users take
-      in the app, such as opening it or making a purchase, along with when each action
-      happened down to the moment and the calendar day. Each record ties to an anonymous
-      device-level identifier, and where a user is signed in, to a customer identifier
-      that links their activity across devices. The data also carries device and operating
-      system details, country and city location, app version, and personal data in
-      the form of device and network addresses that are not currently masked, so access
-      should be limited.
-  Email campaign:
-    definition: Email campaign performance records from HubSpot, one row per recipient
-      per campaign, capturing who was sent each mailing along with their email address
-      and name as personal contact data. Each record traces the recipient's engagement
-      timeline from send time through opens and link clicks, and flags whether the
-      message bounced or the recipient unsubscribed. Campaign identifiers, names and
-      subject lines let the business group and compare results across mailings.

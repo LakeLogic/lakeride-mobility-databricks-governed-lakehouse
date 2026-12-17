@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: rider_and_driver_profiles
+  data_product_output: gold_dim_preferred_payment_method
   title: Gold — Dim Preferred Payment Method
   target_layer: gold
   description: Riders' preferred ways to pay, such as a card or digital wallet, captured

@@ -325,3 +325,24 @@ resources:
             telemetry_key_scope: '{{job.parameters.telemetry_key_scope}}'
             telemetry_key_secret: '{{job.parameters.telemetry_key_secret}}'
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
+      - task_key: shared_shared
+        max_retries: 0
+        notebook_task:
+          notebook_path: ../../notebooks/nb_slo_checks.py
+          base_parameters:
+            lakelogic_version: ${var.lakelogic_version}
+            lakelogic_wheel: ${var.lakelogic_wheel}
+            lakelogic_extras: ${var.lakelogic_extras}
+            catalog: ${var.catalog}
+            contracts_root: ${workspace.file_path}/contracts
+            environment: ${bundle.target}
+            domain: shared
+            system: shared
+            storage_mode: catalog
+            fail_on_breach: '{{job.parameters.fail_on_breach}}'
+            pipeline_run_id: '{{job.parameters.pipeline_run_id}}'
+            telemetry_endpoint: '{{job.parameters.telemetry_endpoint}}'
+            telemetry_key: '{{job.parameters.telemetry_key}}'
+            telemetry_key_scope: '{{job.parameters.telemetry_key_scope}}'
+            telemetry_key_secret: '{{job.parameters.telemetry_key_secret}}'
+            telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'

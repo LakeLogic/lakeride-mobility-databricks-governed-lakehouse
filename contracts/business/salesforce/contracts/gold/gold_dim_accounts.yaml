@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: sales_pipeline
+  data_product_output: gold_dim_accounts
   title: Gold — Dim Accounts (SCD2)
   target_layer: gold
   description: 'grain: one row per Salesforce account'

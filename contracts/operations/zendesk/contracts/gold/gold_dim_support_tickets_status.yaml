@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: customer_support
+  data_product_output: gold_dim_support_tickets_status
   title: Gold — Dim Support Tickets Status
   target_layer: gold
   description: 'grain: one row per status'

@@ -32,7 +32,7 @@ variables:
     default: ''
   lakelogic_version:
     description: The LakeLogic version installed (from the deployment target).
-    default: 1.85.1
+    default: ''
   lakelogic_wheel:
     description: Path to a LakeLogic wheel in a Volume. Blank installs from PyPI.
     default: ''
@@ -69,7 +69,7 @@ targets:
       # e.g. BUNDLE_VAR_catalog_storage_root=abfss://<container>@<account>.dfs.core.windows.net/<path>
       # or --var="catalog_storage_root=..." (see docs/catalog-configuration.md).
       catalog_storage_root: ''
-      lakelogic_version: 1.85.1
+      lakelogic_version: ''
       lakelogic_wheel: ''
       telemetry_key_scope: ''
       telemetry_key_secret: ''

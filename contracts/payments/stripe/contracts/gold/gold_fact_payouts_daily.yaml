@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: driver_payouts
+  data_product_output: gold_fact_payouts_daily
   title: Gold — Fact Payouts Daily
   target_layer: gold
   description: Daily payout totals by calendar day, sourced from Stripe, with each

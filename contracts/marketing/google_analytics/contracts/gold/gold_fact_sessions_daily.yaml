@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: digital_behaviour_analytics
+  data_product_output: gold_fact_sessions_daily
   title: Gold — Fact Sessions Daily
   target_layer: gold
   description: Daily website session activity sourced from Google Analytics, with

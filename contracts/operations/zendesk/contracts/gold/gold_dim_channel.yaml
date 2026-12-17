@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: customer_support
+  data_product_output: gold_dim_channel
   title: Gold — Dim Channel
   target_layer: gold
   description: A dimension of support channels, one row per channel such as email,

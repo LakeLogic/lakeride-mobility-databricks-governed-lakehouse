@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: support_case_operations
+  data_product_output: gold_salesforce_dim_priority
   title: Gold — Dim Priority (Salesforce)
   target_layer: gold
   description: 'grain: one row per Priority'

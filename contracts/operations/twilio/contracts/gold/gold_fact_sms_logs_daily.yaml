@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: sms_messaging
+  data_product_output: gold_fact_sms_logs_daily
   title: Gold — Fact Sms Logs Daily
   target_layer: gold
   description: Daily summaries of SMS messaging activity, one row per calendar day,

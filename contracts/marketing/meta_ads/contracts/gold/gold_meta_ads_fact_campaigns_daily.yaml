@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: ad_campaigns
+  data_product_output: gold_meta_ads_fact_campaigns_daily
   title: Gold — Fact Campaigns Daily (Meta Ads)
   target_layer: gold
   description: 'grain: one row per day'

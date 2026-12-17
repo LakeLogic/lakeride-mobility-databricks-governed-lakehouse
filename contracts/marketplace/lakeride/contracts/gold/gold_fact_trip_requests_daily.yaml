@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: ride_demand_and_fulfilment
+  data_product_output: gold_fact_trip_requests_daily
   title: Gold — Fact Trip Requests Daily
   target_layer: gold
   description: Daily trip-request figures for the ride-hailing marketplace, summarising

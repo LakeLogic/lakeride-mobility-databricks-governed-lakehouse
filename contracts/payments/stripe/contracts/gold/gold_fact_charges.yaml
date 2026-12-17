@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: rider_payments
+  data_product_output: gold_fact_charges
   title: Gold — Fact Charges
   target_layer: gold
   description: Payment charges recorded in the Stripe payment system, each traceable

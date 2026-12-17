@@ -2,7 +2,7 @@ version: 1.0.0
 
 info:
   data_product: reference_data
-  data_product_output: dim_currency
+  data_product_output: gold_dim_currency
   title: Gold — Dim Currency
   target_layer: gold
   description: A reference list of currencies, each identified by the short code used

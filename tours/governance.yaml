@@ -1,0 +1,55 @@
+# A guided tour of this blueprint's demo. Figures in {braces} are read from the workspace.
+id: governance
+title: How well governed is the estate?
+question: standards
+minutes: 5
+experience: governance
+opening: "{datasets} cleaned and reporting datasets across the estate. See which meet the standards, who answers for them and how long they are kept."
+figures:
+  # Silver and gold only, the scope Dataset Health opens with, so the totals match the page.
+  datasets: {datasets: {not_prefix: bronze_}}
+  gov_passing: {datasets: {not_prefix: bronze_, where: {dimensions.governance.status: passing}}}
+  gov_at_risk: {datasets: {not_prefix: bronze_, where: {dimensions.governance.status: at_risk}}}
+  gov_failing: {datasets: {not_prefix: bronze_, where: {dimensions.governance.status: failing}}}
+  inherited: {datasets: {not_prefix: bronze_, where: {owner_inherited: true}}}
+steps:
+  - id: estate
+    screen: estate
+    title: What the company holds, and who owns it
+    body: The estate lists every source the company reads, with its contract and its owner. Each source has a named owner, set by the domain it belongs to.
+  - id: posture
+    screen: governance_posture
+    title: The estate against its standards
+    body: Governance Posture checks every dataset against the organisation's standards and says which controls have evidence.
+  - id: coverage
+    screen: quality_coverage
+    title: Does every source declare its checks?
+    body: Each source asset's contract lists the quality rules it must pass. This page shows which kinds of rule each asset declares, and which it leaves out.
+    look: The bars count assets with no rule of that kind. Declaring a rule is not the same as passing it; the next steps show the results.
+  - id: coverage_assets
+    screen: quality_coverage_assets
+    title: The rules behind each asset
+    body: Open a domain, then an asset, to read its rules in plain terms, such as a trip that must have a drop off point or a rating between 1 and 5.
+  - id: ontology
+    screen: ontology
+    title: The same words for the same things
+    body: The business ontology names the company's concepts, such as a rider, a driver or a trip, and links each one to the tables that hold it.
+  - id: datasets
+    screen: dataset_health
+    title: Each dataset, judged the same way
+    body: "{gov_passing} datasets meet their standards, {gov_at_risk} are at risk and {gov_failing} fail."
+    look: These figures are in the Contract standards column, at the right of the table, not the run counts at the top. Each row says which standard it misses.
+  - id: owners
+    screen: dataset_health
+    dataset: gold_fact_trip_completed
+    title: Who answers for each dataset
+    body: "{inherited} of {datasets} datasets take their owner from their domain. None has its own named owner yet."
+  - id: retention
+    screen: retention
+    title: How long data is kept
+    body: The Retention page lists each asset with the period its domain declares for keeping data and measures each source against it. An asset with no declared period says so.
+summary:
+  - "{datasets} datasets judged against the same standards"
+  - "{gov_passing} meet them, {gov_at_risk} at risk, {gov_failing} fail"
+  - "{inherited} owners inherited from their domain"
+  - Each asset shown with its declared retention period, or marked as having none

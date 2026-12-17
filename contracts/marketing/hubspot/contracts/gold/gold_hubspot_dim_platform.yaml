@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: rider_messaging
+  data_product_output: gold_hubspot_dim_platform
   title: Gold — Dim Platform (Hubspot)
   target_layer: gold
   description: A reference list of marketing platforms, each named and tagged with

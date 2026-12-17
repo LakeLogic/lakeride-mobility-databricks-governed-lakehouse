@@ -1,14 +1,14 @@
 version: 1.0.0
 
 info:
+  data_product: sales_pipeline
+  data_product_output: gold_dim_lead_source
   title: Gold — Dim Lead Source
   target_layer: gold
   description: 'grain: one row per LeadSource'
   table_name: '{gold_layer}_dim_lead_source'
   system: salesforce
   domain: business
-  data_product: sales_opportunities
-  data_product_output: gold_dim_lead_source
 
 model:
   fields:
