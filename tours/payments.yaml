@@ -14,21 +14,25 @@ figures:
   payouts_held: {table: lakeride_dev_payments/quarantine/quarantine_silver_stripe_payouts}
 steps:
   - id: charges
+    do: "Open the row to see the held charges."
     screen: dataset_health
     dataset: silver_stripe_charges
     title: A charge must belong to a trip
     body: "{no_trip} charges arrived with no trip attached. They are held back, so revenue per trip is not overstated."
   - id: riders
+    do: "Read the warning on the row: it counts the unknown riders."
     screen: dataset_health
     dataset: gold_fact_charges
     title: Charges for riders we do not know
     body: "{unknown_rider} charges name a rider who is not in the rider records. They stay in the figures, marked as an unknown rider, and a warning says how many."
   - id: refunds
+    do: "Open the quarantine to see the lowercase currency."
     screen: dataset_health
     dataset: silver_stripe_refunds
     title: Currency written the wrong way
     body: "{refunds_held} refunds gave their currency as lowercase gbp. The check holds them back until the source sends GBP."
   - id: payouts
+    do: "Open the quarantine to see the payouts with no arrival date."
     screen: dataset_health
     dataset: silver_stripe_payouts
     title: Paid, but never arrived

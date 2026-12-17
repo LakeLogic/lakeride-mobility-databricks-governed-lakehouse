@@ -13,21 +13,25 @@ figures:
   gps_held: {table: lakeride_dev_marketplace/quarantine/quarantine_silver_lakeride_driver_telemetry}
 steps:
   - id: held
+    do: "Open the row to see the held trips and the rule each one failed."
     screen: dataset_health
     dataset: silver_lakeride_trip_completed
     title: Bad trips are held back
     body: "{trips} trips passed their checks and {trips_held} were held back: a fare with no drop off point, a cash payment the app does not accept, and a skipped rating sent as 0."
     look: Held rows are kept with the rule they failed, so nothing is lost and each can be fixed at the source.
   - id: gps
+    do: "Open the quarantine to see the readings and the speed each one reported."
     screen: dataset_health
     dataset: silver_lakeride_driver_telemetry
     title: Impossible readings are caught
     body: "{gps_held} GPS readings showed cars at over 380 km/h. The speed check holds them back, so they never reach the driver reports."
   - id: freshness
+    do: "Find the rider app events source in the list."
     screen: service_levels
     title: Is the data on time?
-    body: Each source has a service level for how fresh its data must be. Rider app events stopped arriving two days ago, and the service level for that source shows the gap.
+    body: Each source declares how fresh its data must be. Rider app events stopped arriving two days ago. Here the service levels are declared but not yet measured, and the page says so rather than counting them as met.
   - id: lineage
+    do: "Click a source box to see the tables it feeds."
     screen: lineage
     search: gold_fact_trip_completed_daily
     title: Trace the figure to its sources
