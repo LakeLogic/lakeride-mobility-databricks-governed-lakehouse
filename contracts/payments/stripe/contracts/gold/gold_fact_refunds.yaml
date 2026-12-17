@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: rider_payments
+  data_product_output: gold_fact_refunds
   title: Gold — Fact Refunds
   target_layer: gold
   description: Refunds issued against customer payments, each carrying the amount

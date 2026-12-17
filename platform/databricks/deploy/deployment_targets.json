@@ -5,7 +5,7 @@
       "catalog_layout": "per_domain",
       "compute": "serverless",
       "container": "lakeride_dev",
-      "engine_version": "1.85.1",
+      "engine_version": "",
       "engine_wheel": null,
       "landing_root": "/Volumes/lakeride_dev_{domain}/files/landing/{system}",
       "log_root": "/Volumes/lakeride_dev_{domain}/files/lakelogic_logs",

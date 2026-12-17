@@ -419,3 +419,30 @@ resources:
             telemetry_key_scope: '{{job.parameters.telemetry_key_scope}}'
             telemetry_key_secret: '{{job.parameters.telemetry_key_secret}}'
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
+      - task_key: shared_shared
+        notebook_task:
+          notebook_path: ../../notebooks/nb_compliance_erasure.py
+          base_parameters:
+            lakelogic_version: ${var.lakelogic_version}
+            lakelogic_wheel: ${var.lakelogic_wheel}
+            lakelogic_extras: ${var.lakelogic_extras}
+            catalog: ${var.catalog}
+            contracts_root: ${workspace.file_path}/contracts
+            environment: ${bundle.target}
+            domain: shared
+            system: shared
+            storage_mode: catalog
+            subject_column: '{{job.parameters.subject_column}}'
+            subject_ids: '{{job.parameters.subject_ids}}'
+            subject_ids_file: '{{job.parameters.subject_ids_file}}'
+            strategy: '{{job.parameters.strategy}}'
+            hash_salt: '{{job.parameters.hash_salt}}'
+            entity_filter: '{{job.parameters.entity_filter}}'
+            dry_run: '{{job.parameters.dry_run}}'
+            confirm: '{{job.parameters.confirm}}'
+            case_ref: '{{job.parameters.case_ref}}'
+            telemetry_endpoint: '{{job.parameters.telemetry_endpoint}}'
+            telemetry_key: '{{job.parameters.telemetry_key}}'
+            telemetry_key_scope: '{{job.parameters.telemetry_key_scope}}'
+            telemetry_key_secret: '{{job.parameters.telemetry_key_secret}}'
+            telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'

@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: customer_support
+  data_product_output: gold_zendesk_dim_priority
   title: Gold — Dim Priority (Zendesk)
   target_layer: gold
   description: Priority levels used to sort and route support tickets by importance,

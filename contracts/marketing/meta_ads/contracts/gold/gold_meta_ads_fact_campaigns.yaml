@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: ad_campaigns
+  data_product_output: gold_meta_ads_fact_campaigns
   title: Gold — Fact Campaigns (Meta Ads)
   target_layer: gold
   description: Daily campaign and ad set performance pulled from Meta Ads, covering
@@ -10,8 +12,6 @@ info:
   table_name: '{gold_layer}_meta_ads_fact_campaigns'
   system: meta_ads
   domain: marketing
-  data_product: cross_channel_campaign_performance
-  data_product_output: gold_meta_ads_fact_campaigns
 
 model:
   fields:

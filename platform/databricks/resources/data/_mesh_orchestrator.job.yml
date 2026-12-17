@@ -306,6 +306,7 @@ resources:
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
       - task_key: shared_shared
         depends_on:
+        - task_key: marketing_google_analytics
         - task_key: marketing_google_ads
         - task_key: marketing_hubspot
         - task_key: marketing_meta_ads

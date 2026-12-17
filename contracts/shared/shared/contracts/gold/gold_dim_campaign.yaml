@@ -2,7 +2,7 @@ version: 1.0.0
 
 info:
   data_product: campaign_reach
-  data_product_output: dim_campaign
+  data_product_output: gold_dim_campaign
   title: "Gold — Dim Campaign"
   table_name: '{gold_layer}_dim_campaign'
   description: >

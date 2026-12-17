@@ -2,7 +2,7 @@ version: 1.0.0
 
 info:
   data_product: campaign_reach
-  data_product_output: fact_campaign_touch
+  data_product_output: gold_fact_campaign_touch
   title: "Gold — Fact Campaign Touch"
   table_name: '{gold_layer}_fact_campaign_touch'
   description: >

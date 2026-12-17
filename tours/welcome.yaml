@@ -1,0 +1,5 @@
+# The words on the tour panel's welcome card. No steps, so it is not a tour.
+intro: Explore how a ride hailing company builds, governs and monitors the data behind its trips and payments.
+environment: Mobility
+# Shown after every tour, so each journey ends on what it means beyond this demo.
+closing: This works over the systems you already run, without moving your data. Every rule, threshold and owner comes from your own requirements. Ask us anything you want to see.

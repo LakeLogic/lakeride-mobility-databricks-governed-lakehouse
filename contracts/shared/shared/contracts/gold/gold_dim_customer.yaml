@@ -2,7 +2,7 @@ version: 1.0.0
 
 info:
   data_product: campaign_reach
-  data_product_output: dim_customer
+  data_product_output: gold_dim_customer
   title: "Gold — Dim Customer"
   table_name: '{gold_layer}_dim_customer'
   description: >

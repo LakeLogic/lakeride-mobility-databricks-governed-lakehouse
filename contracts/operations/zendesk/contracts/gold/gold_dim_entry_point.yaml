@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: customer_support
+  data_product_output: gold_dim_entry_point
   title: Gold — Dim Entry Point
   target_layer: gold
   description: 'grain: one row per entry_point'

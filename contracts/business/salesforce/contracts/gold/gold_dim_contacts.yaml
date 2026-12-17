@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: sales_pipeline
+  data_product_output: gold_dim_contacts
   title: Gold — Dim Contacts (SCD2)
   target_layer: gold
   description: 'grain: one row per Salesforce contact'

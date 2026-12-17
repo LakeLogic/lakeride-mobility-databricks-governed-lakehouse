@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: rider_messaging
+  data_product_output: gold_fact_push_notifications
   title: Gold — Fact Push Notifications
   target_layer: gold
   description: Individual push notifications sent to customers, each recorded with

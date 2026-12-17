@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: driver_expenses
+  data_product_output: gold_dim_service
   title: Gold — Dim Service
   target_layer: gold
   description: 'grain: one row per service'

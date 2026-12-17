@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: rider_messaging
+  data_product_output: gold_fact_push_notifications_daily
   title: Gold — Fact Push Notifications Daily
   target_layer: gold
   description: 'grain: one row per day'

@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: rider_messaging
+  data_product_output: gold_fact_email_campaigns
   title: Gold — Fact Email Campaigns
   target_layer: gold
   description: Email campaign performance records from HubSpot, one row per recipient
@@ -11,8 +13,6 @@ info:
   table_name: '{gold_layer}_fact_email_campaigns'
   system: hubspot
   domain: marketing
-  data_product: cross_channel_campaign_performance
-  data_product_output: gold_fact_email_campaigns
 
 model:
   fields:

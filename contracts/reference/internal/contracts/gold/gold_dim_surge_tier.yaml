@@ -2,7 +2,7 @@ version: 1.0.0
 
 info:
   data_product: reference_data
-  data_product_output: dim_surge_tier
+  data_product_output: gold_dim_surge_tier
   title: Gold — Dim Surge Tier
   target_layer: gold
   description: Pricing surge tiers from the reference list, each identified by a short
