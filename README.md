@@ -2,13 +2,17 @@
 
 > Formerly **RideFlow**. The project was renamed LakeRide on 2026-12-04; old links redirect here.
 
+**Can you trust yesterday's ride revenue?**
+
+A trip can arrive twice, a fare can come through negative, and a card charge can name a rider the business has never seen. LakeRide shows where each one is caught, which rule caught it and who owns the table.
+
 **One specification. Your pipelines and your AI agents work from the same file.**
 
 AI agents are only as reliable as the definitions they read. In May 2026, [Gartner said](https://www.gartner.com/en/newsroom/press-releases/2026-05-11-gartner-says-lack-of-semantics-causes-inaccurate-artificial-intelligence-agents-and-wasted-spending) that without a clear understanding of the relationships and rules in a company's data, AI agents cannot operate accurately and are far more likely to hallucinate.
 
 AI makes building one pipeline fast. Building fifty the same way is the hard part.
 
-LakeRide is a blueprint for that: a governed, domain-owned lakehouse on Databricks, for reporting, analytics and AI. Every governed table has an executable data contract holding its schema, owner, PII flags, quality rules and service levels. The same file tells an agent what the data means and tells the pipeline how to run it. Rows that break a rule are quarantined with the rule they broke.
+LakeRide is a blueprint for that: a governed, domain-owned lakehouse on Databricks, for reporting, analytics and AI. Every governed table has an executable data contract holding its schema, owner, PII flags, quality rules and service levels. The same file tells an agent what the data means and tells the pipeline how to run it. Rows that break a rule are quarantined with the rule they broke. [Open Lakehouse Contract](https://github.com/LakeLogic/open-lakehouse-contract) is the specification; [LakeLogic Core](https://github.com/LakeLogic/LakeLogic) runs it.
 
 LakeLogic's data agents can update those contracts from a plain-English request. The change arrives as a pull request, so a person reviews it before it ships.
 
