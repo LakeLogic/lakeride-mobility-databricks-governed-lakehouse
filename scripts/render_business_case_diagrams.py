@@ -1,9 +1,10 @@
-"""Render the two diagrams in docs/business-case.md, in light and dark SVG.
+"""Render the systems diagram in docs/business-case.md, in light and dark SVG.
 
 - lakeride_systems_{light,dark}.svg: domains sized by contract count, with the Shared
   products they feed (dependencies read from each Shared contract's table paths).
-- lakeride_ontology_{light,dark}.svg: business entities sized by how many Silver
-  contracts carry their key.
+
+The ontology picture is drawn from the concepts and relationships in contracts/*/_domain.yaml
+by LakeLogic, not by this script.
 
 Every size and dependency is counted from contracts/, so re-run after contract changes:
     python scripts/render_business_case_diagrams.py
@@ -64,61 +65,6 @@ def legend(o, t, items, notes, x=24, y=30):
     base = y + 24 + len(items) * 22 + 12
     for i, n in enumerate(notes):
         o.append(f'<text x="{x}" y="{base + i*16}" font-size="11.5" fill="{t["ink2"]}">{n}</text>')
-
-
-# ── Ontology ────────────────────────────────────────────────────────────────
-
-def key_count(key):
-    pat = re.compile(rf"name: {key}\b")
-    return sum(1 for f in SILVER if pat.search(f.read_text(encoding="utf-8")))
-
-
-ENTITIES = {  # id: (label, domain, key or None, x, y)
-    "trip":     ("Trip", "mp", "trip_id", 450, 560),
-    "city":     ("City", "ref", "city_code", 230, 380),
-    "rider":    ("Rider", "mp", "rider_id", 680, 380),
-    "driver":   ("Driver", "mp", "driver_id", 230, 770),
-    "charge":   ("Charge", "pay", "charge_id", 680, 770),
-    "campaign": ("Campaign", "mkt", "campaign_id", 610, 95),
-    "push":     ("Push\nnotification", "mkt", None, 760, 205),
-    "request":  ("Trip\nrequest", "mp", None, 845, 330),
-    "cancel":   ("Cancellation", "mp", None, 450, 335),
-    "ticket":   ("Support\nticket", "ops", None, 850, 575),
-    "incident": ("Safety\nincident", "ops", None, 455, 800),
-    "refund":   ("Refund", "pay", None, 830, 905),
-    "payout":   ("Payout", "pay", None, 385, 950),
-    "receipt":  ("Expense\nreceipt", "pay", None, 165, 965),
-    "check":    ("Background\ncheck", "ops", None, 65, 845),
-    "doc":      ("Licence /\ninsurance", "ops", None, 75, 640),
-    "vehicle":  ("Vehicle\ntype", "ref", None, 70, 470),
-}
-RELATIONS = [  # (a, b, joining key shown on the line, or "")
-    ("rider", "trip", "rider_id"), ("driver", "trip", "driver_id"), ("city", "trip", "city_code"),
-    ("trip", "charge", "trip_id"), ("charge", "refund", "charge_id"), ("trip", "cancel", ""),
-    ("rider", "request", ""), ("campaign", "push", ""), ("push", "rider", "rider_id"),
-    ("trip", "ticket", "trip_id"), ("rider", "ticket", ""), ("charge", "ticket", ""),
-    ("trip", "incident", ""), ("driver", "payout", "driver_id"), ("driver", "receipt", ""),
-    ("driver", "check", ""), ("driver", "doc", ""), ("vehicle", "driver", ""), ("city", "driver", ""),
-]
-
-
-def render_ontology(t):
-    o = svg_open(920, 1050, t)
-    sizes = {k: key_count(v[2]) if v[2] else 0 for k, v in ENTITIES.items()}
-    for a, b, lab in RELATIONS:
-        x1, y1, x2, y2 = ENTITIES[a][3], ENTITIES[a][4], ENTITIES[b][3], ENTITIES[b][4]
-        o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{t["line"]}" stroke-width="1.5"/>')
-        if lab:
-            key_label(o, t, x1, y1, x2, y2, lab)
-    for k, (label, dom, _key, x, y) in ENTITIES.items():
-        n = sizes[k]
-        circle(o, t, x, y, 34 + 15 * math.sqrt(n) if n else 40, t[dom], strong=bool(n))
-        fs = 17 if n >= 6 else (14 if n else 12.5)
-        text_block(o, t, x, y, label.split("\n"), fs, 600 if n else 500, sub=f"{n} contracts" if n else None)
-    legend(o, t, [("mp", "Marketplace"), ("pay", "Payments"), ("ops", "Operations"), ("mkt", "Marketing"), ("ref", "Reference")],
-           ["Size: Silver contracts carrying", "the entity's key. Labels on", "lines: the key that joins them."])
-    o.append("</svg>")
-    return "\n".join(o)
 
 
 # ── Systems ─────────────────────────────────────────────────────────────────
@@ -182,8 +128,6 @@ def render_systems(t):
 
 if __name__ == "__main__":
     for name, theme in THEMES.items():
-        (OUT / f"lakeride_ontology_{name}.svg").write_text(render_ontology(theme), encoding="utf-8")
         (OUT / f"lakeride_systems_{name}.svg").write_text(render_systems(theme), encoding="utf-8")
-    print("keys:", {k: key_count(v[2]) for k, v in ENTITIES.items() if v[2]})
     print("domains:", {d: domain_contracts(d) for d in DOMAINS})
     print("shared reads:", {f: shared_reads(f) for f in SHARED})

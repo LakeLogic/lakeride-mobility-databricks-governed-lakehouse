@@ -49,7 +49,7 @@ Source-processing domains own Bronze, Silver, and Gold definitions. Shared produ
 settings can be inherited from `_domain.yaml` and `_system.yaml`; individual
 contracts keep dataset-specific rules beside the team that understands the data.
 
-Because the contract is the single source, an AI agent reads an owner, a rule or a relationship from the same file the pipeline runs, and proposes a change as a pull request. See [How AI agents work from it](../README.md#how-ai-agents-work-from-it).
+Because the contract is the single source, an AI agent reads an owner, a rule or a relationship from the same file the pipeline runs, and proposes a change as a pull request. See [How AI agents work from it](implementation-guide.md#how-ai-agents-work-from-it).
 
 The repository contains 163 contracts across Marketplace, Marketing, Payments,
 Operations, Business, Reference, and Shared. The examples include CSV, JSON, unstructured
