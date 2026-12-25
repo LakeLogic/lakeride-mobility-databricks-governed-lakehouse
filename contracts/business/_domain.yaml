@@ -145,6 +145,8 @@ concepts:
   Business contract:
     definition: A signed agreement with a business account, with a monthly commitment.
     identifier: Id
+    also_called:
+    - Contract
   Case:
     definition: A support case raised by a business account.
     identifier: Id

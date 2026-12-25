@@ -12,7 +12,7 @@ ownership:
   contacts:
   - name: Platform Data Lead
     role: oncall
-    email: ${DOMAIN_CONTACT_MARKETPLACE}
+    email: data-engineering@lakeride.com
   cost_center: platform_engineering
   jira_project: MKTPL
 
