@@ -2,7 +2,7 @@ version: 1.0.0
 
 info:
   data_product: rider_and_driver_profiles
-  data_product_output: gold_dim_rider_profiles
+  data_product_output: dim_rider
   title: Gold — Dim Rider Profiles (SCD2)
   target_layer: gold
   description: Rider profile history from the Lakeride marketplace, holding one record
@@ -30,19 +30,19 @@ model:
   - name: city_code
     type: string
     required: false
-    description: Short code for the city the rider is associated with. History is kept when it changes.
+    description: Short code for the city the rider is associated with.
   - name: status
     type: string
     required: false
-    description: Current state of the rider's account, such as active or inactive. History is kept when it changes.
+    description: Current state of the rider's account, such as active or inactive.
   - name: preferred_payment_method
     type: string
     required: false
-    description: The payment method the rider prefers. History is kept when it changes.
+    description: The payment method the rider prefers to use for trips.
   - name: updated_at
     type: timestamp
     required: false
-    description: When the rider's profile last changed. Orders the history versions.
+    description: When the rider's profile last changed. A new version of the row starts here.
   - name: effective_from
     type: timestamp
     required: false

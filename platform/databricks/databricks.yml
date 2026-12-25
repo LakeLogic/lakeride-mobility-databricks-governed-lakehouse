@@ -31,7 +31,7 @@ variables:
       Blank = the metastore's own storage.
     default: ''
   lakelogic_version:
-    description: The LakeLogic version installed (from the deployment target).
+    description: The LakeLogic version installed. Blank = the latest release.
     default: ''
   lakelogic_wheel:
     description: Path to a LakeLogic wheel in a Volume. Blank installs from PyPI.

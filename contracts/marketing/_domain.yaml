@@ -111,11 +111,6 @@ silver_layer: silver
 gold_layer: gold
 
 # ── Data Products ──────────────────────────────────────────────────────────
-# Hold period per layer (Lakehouse Studio).
-retention:
-  bronze: P7D
-  silver: P90D
-  gold: P7Y
 products:
 - id: acquisition_performance
   name: Acquisition Performance
@@ -186,7 +181,26 @@ products:
     name: Gold — Dim Event Name
     kind: table
 
+# Hold period per layer (Lakehouse Studio).
+retention:
+  bronze: P7D
+  silver: P90D
+  gold: P7Y
+relationships:
+- from: Campaign
+  verb: reaches people through
+  to: Campaign touch
+  cardinality: one_to_many
+  x-columns:
+    Campaign: campaign_sk
+    Campaign touch: campaign_sk
+
 concepts:
   Push notification:
     definition: One marketing message sent to a rider's phone, with when it was delivered and opened.
     identifier: notification_id
+  Campaign:
+    definition: A named piece of marketing LakeRide runs to win or keep riders, on one or more channels.
+    identifier: campaign_id
+    also_called:
+    - Marketing campaign

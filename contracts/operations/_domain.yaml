@@ -113,12 +113,6 @@ silver_layer: silver
 gold_layer: gold
 
 # ── Data Products ──────────────────────────────────────────────────────────
-# Hold period per layer (Lakehouse Studio).
-retention:
-  bronze: P7D
-  silver: P90D
-  gold: P7Y
-
 products:
 - id: background_screening
   name: Background Screening
@@ -205,6 +199,12 @@ products:
   - id: gold_dim_direction
     name: Gold — Dim Direction
     kind: table
+
+# Hold period per layer (Lakehouse Studio).
+retention:
+  bronze: P7D
+  silver: P90D
+  gold: P7Y
 
 concepts:
   Background check:

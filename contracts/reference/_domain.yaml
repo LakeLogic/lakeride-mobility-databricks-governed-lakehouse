@@ -220,6 +220,13 @@ relationships:
   x-columns:
     Currency: currency_code
     Daily FX rate: base_currency
+- from: City
+  verb: is home to
+  to: Driver
+  cardinality: one_to_many
+  x-columns:
+    City: city_code
+    Driver: city_code
 
 concepts:
   City:

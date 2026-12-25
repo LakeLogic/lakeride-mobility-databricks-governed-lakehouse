@@ -57,6 +57,11 @@ server:
     schema_policy:
       # Silver keeps only the columns its contract's model declares.
       unknown_fields: drop
+  gold:
+    schema_policy:
+      # The same in Gold: a personal field Silver holds reaches Gold only when a Gold contract
+      # declares it.
+      unknown_fields: drop
 
 environments:
   dev:
@@ -125,5 +130,5 @@ contracts:
   - silver_lakeride_trip_requests
   - silver_lakeride_trip_completed
   - silver_lakeride_trip_cancellations
-  - silver_stripe_charges
+  - gold_fact_revenue_daily
   enabled: true

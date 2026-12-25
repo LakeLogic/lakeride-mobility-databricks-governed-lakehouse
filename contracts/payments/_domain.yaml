@@ -111,11 +111,6 @@ silver_layer: silver
 gold_layer: gold
 
 # ── Data Products ──────────────────────────────────────────────────────────
-# Hold period per layer (Lakehouse Studio).
-retention:
-  bronze: P7D
-  silver: P90D
-  gold: P7Y
 products:
 - id: rider_payments
   name: Rider Payments
@@ -160,6 +155,11 @@ products:
     name: Gold — Dim Service
     kind: table
 
+# Hold period per layer (Lakehouse Studio).
+retention:
+  bronze: P7D
+  silver: P90D
+  gold: P7Y
 relationships:
 - from: Charge
   verb: is returned by
@@ -168,6 +168,24 @@ relationships:
   x-columns:
     Charge: charge_id
     Refund: charge_id
+- from: Charge
+  verb: is counted in
+  to: Net revenue
+  cardinality: many_to_many
+  x-columns:
+    Charge: created_at
+    Net revenue: kpi_date
+- from: Refund
+  verb: is taken off
+  to: Net revenue
+  cardinality: many_to_many
+- from: Charge
+  verb: is queried in
+  to: Support ticket
+  cardinality: one_to_many
+  x-columns:
+    Charge: charge_id
+    Support ticket: charge_id
 
 concepts:
   Charge:

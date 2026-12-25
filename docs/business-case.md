@@ -2,39 +2,61 @@
 
 [Back to the README](../README.md)
 
-LakeRide is a fictional ride hailing business. Riders book trips in an app, drivers carry them out, and a payment provider charges riders and pays drivers. Every number is synthetic.
+LakeRide is a fictional ride-hailing company. Riders book trips in the app, drivers accept them, Stripe takes the payment and pays the driver, and a support team handles anything that goes wrong. Every number in this repository is synthetic.
+
+This page explains the business behind the reference project: who owns which data, how the systems connect, and one story you can walk someone through in about ten minutes.
 
 ## The problem
 
-Each LakeRide team trusts its own system.
+LakeRide grew city by city. Each team bought or built its own tools, and each tool exports data in its own way.
 
-- **Marketplace** counts trips from the app. **Payments** counts charges from the payment provider. When revenue per trip looks wrong, nobody can say which trips explain it.
-- **Operations** screens drivers in one tool and handles tickets in another, so a driver's record is split.
-- **Marketing** reports what ads cost. Nobody can say what a new rider cost without joining three systems.
-- **AI agents inherit all of this.** An agent can only answer from what is written down.
+- **Finance** reports revenue from Stripe. **Operations** reports trips from the app. On a bad week the two numbers do not agree, and nobody can say which is right.
+- A rule like "a refund can never exceed the charge" lives in someone's head or in one notebook, not anywhere the next engineer will find it.
+- When a feed is late, dashboards still show yesterday's figure with today's date on it.
+- Driver documents (licences, background checks, expense receipts) arrive as PDFs and photos. They hold personal data and are not governed like tables.
+- **AI agents inherit all of this.** Ask an agent "what is net revenue?" and it can only answer from what is written down. If the definition lives in someone's head, it guesses.
+
+The goal is not one central team doing everything. Each domain keeps owning its data; the platform gives every team the same way to describe, check and publish it. The same definitions serve people and AI agents: one specification, read by both.
 
 ## Who owns what
 
-| Domain | Accountable owner | Systems |
-| --- | --- | --- |
-| Marketplace | Platform Data Engineering | lakeride |
-| Payments | Finance Engineering | driver expenses, stripe |
-| Operations | Trust & Safety Team | checkr, onboarding, trust safety, twilio, zendesk |
-| Marketing | Growth Team | google ads, google analytics, hubspot, meta ads |
-| Business | Revenue Operations | salesforce |
-| Reference | Platform Data Engineering | internal |
-| Shared | Platform Data Engineering | shared |
+| Domain | Owner | Systems | What they send |
+| --- | --- | --- | --- |
+| Marketplace | Platform Data Engineering | LakeRide app | Trip requests and driver telemetry as streams; trips, cancellations, rider and driver profiles as CSV and JSON |
+| Payments | Finance Engineering | Stripe, driver expenses | Charges, refunds and payouts as CSV; expense receipts as images |
+| Operations | Trust & Safety Team | Onboarding, Checkr, Trust & Safety, Zendesk, Twilio | Driver documents as PDFs and images, incident reports as Word files, background checks, support tickets and SMS logs as CSV |
+| Marketing | Growth Team | Google Ads, Meta Ads, Google Analytics, HubSpot | Campaign spend, app sessions, email and push results as CSV |
+| Business | Revenue Operations | Salesforce | Accounts, contacts, opportunities, contracts and cases as JSON |
+| Reference | Platform Data Engineering | Internal | Cities, vehicle types, dates and other shared lists as CSV |
+| Shared | Platform Data Engineering, for Finance and Operations consumers | — | Cross-domain products built from the others |
 
-Ownership is declared in each domain's `_domain.yaml`.
+Ownership is declared in each domain's `_domain.yaml`, with a contact and alert channel, so a failed check reaches the team that can fix it.
+
+## How the systems connect
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/lakeride_systems_dark.svg">
+  <img alt="LakeRide systems: Marketplace, Payments and Reference feed Daily revenue; Marketplace and Reference feed Marketplace health, which also reads Daily revenue; Marketplace, Payments and Operations feed Driver 360; Marketing feeds Acquisition cost; Business has no shared product yet" src="images/lakeride_systems_light.svg" width="640">
+</picture>
+
+*Each domain circle is sized by its number of contracts. Lines show which domains each Shared product reads from, taken from the table paths in its contract. Marketplace health also reads Daily revenue. Business (Salesforce) feeds no Shared product yet.*
+
+Three keys hold the estate together:
+
+- **`trip_id`** links a Stripe charge to the trip it paid for. That join is how revenue gets a city and a vehicle type.
+- **`driver_id`** links trips, payouts, background checks and onboarding documents into one view of a driver.
+- **`city_code`** links everything to the Reference city list, so "London" means the same row on every report.
+
+Each system lands its files in its own folder, moves through Bronze (as received), Silver (cleaned, checked, de-duplicated) and Gold (facts and dimensions), and publishes into its own Unity Catalog catalog. The four Shared products read across catalogs and run only after the systems they depend on.
 
 ## Business ontology
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/lakeride_ontology_dark.svg">
-  <img alt="LakeRide business ontology: 29 concepts; Driver, Rider, Trip, Charge and Business account have the most links" src="images/lakeride_ontology_light.svg" width="760">
+  <img alt="LakeRide business ontology: 11 concepts; Trip, Charge, Driver, City and Zone have the most links" src="images/lakeride_ontology_light.svg" width="760">
 </picture>
 
-*Circle size is how many Silver contracts carry the concept's identifier. A shared column name is a hint, not proof of a valid join; the relationships below say how each one joins.*
+*The core concepts only; every one is listed below. Circle size is how many Silver contracts carry the concept's identifier. A shared column name is a hint, not proof of a valid join; the relationships below say how each one joins.*
 
 ### Concepts
 
@@ -57,6 +79,7 @@ Ownership is declared in each domain's `_domain.yaml`.
 | Incident report | A safety incident on a trip, with what happened and its estimated cost. | `incident_id` | Operations | [`silver_trust_safety_incident_reports`](../contracts/operations/trust_safety/contracts/silver/silver_trust_safety_incident_reports.yaml) |
 | Support ticket | A question or complaint from a rider or driver, from first contact to solved. | `ticket_id` | Operations | [`silver_zendesk_support_tickets`](../contracts/operations/zendesk/contracts/silver/silver_zendesk_support_tickets.yaml) |
 | Push notification | One marketing message sent to a rider's phone, with when it was delivered and opened. | `notification_id` | Marketing | [`silver_hubspot_push_notifications`](../contracts/marketing/hubspot/contracts/silver/silver_hubspot_push_notifications.yaml) |
+| Campaign | A named piece of marketing LakeRide runs to win or keep riders, on one or more channels. | `campaign_id` | Marketing | [`gold_dim_campaign`](../contracts/shared/shared/contracts/gold/gold_dim_campaign.yaml) |
 | Business account | A company that buys rides for its staff. | `Id` | Business | [`silver_salesforce_accounts`](../contracts/business/salesforce/contracts/silver/silver_salesforce_accounts.yaml) |
 | Contact | A person at a business account. | `Id` | Business | [`silver_salesforce_contacts`](../contracts/business/salesforce/contracts/silver/silver_salesforce_contacts.yaml) |
 | Opportunity | A possible sale to a business account, with its stage and amount. | `Id` | Business | [`silver_salesforce_opportunities`](../contracts/business/salesforce/contracts/silver/silver_salesforce_opportunities.yaml) |
@@ -69,6 +92,8 @@ Ownership is declared in each domain's `_domain.yaml`.
 | Currency | A currency, with its symbol and decimal places. | `currency_code` | Reference | [`silver_internal_dim_currency_seed`](../contracts/reference/internal/contracts/silver/silver_internal_dim_currency_seed.yaml) |
 | Payment method | A way to pay, such as card or wallet, and whether it settles at once. | `payment_method_code` | Reference | [`silver_internal_dim_payment_method_seed`](../contracts/reference/internal/contracts/silver/silver_internal_dim_payment_method_seed.yaml) |
 | Daily FX rate | The rate between two currencies on one day. | `rate_date` | Reference | [`silver_internal_fx_rates_daily`](../contracts/reference/internal/contracts/silver/silver_internal_fx_rates_daily.yaml) |
+| Net revenue | What riders paid for completed trips, less what was refunded to them. | `net_revenue_amount` | Shared | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
+| Campaign touch | One contact a campaign made with a person, such as an email opened, a push delivered or a web visit. | `touch_id` | Shared | [`gold_fact_campaign_touch`](../contracts/shared/shared/contracts/gold/gold_fact_campaign_touch.yaml) |
 
 ### Relationships
 
@@ -91,6 +116,9 @@ Ownership is declared in each domain's `_domain.yaml`.
 | Driver raises Support ticket | `driver_id` | one to many |
 | Trip is reported in Incident report | `trip_id` | one to many |
 | Charge is returned by Refund | `charge_id` | one to many |
+| Charge is counted in Net revenue | `created_at` = `kpi_date` | many to many |
+| Refund is taken off Net revenue | not recorded | many to many |
+| Trip earns Net revenue | `city_code` | many to many |
 | Rider receives Push notification | `rider_id` | one to many |
 | Business account employs Contact | `Id` = `AccountId` | one to many |
 | Business account is offered Opportunity | `Id` = `AccountId` | one to many |
@@ -104,81 +132,95 @@ Ownership is declared in each domain's `_domain.yaml`.
 | Currency prices Charge | `currency_code` = `currency` | one to many |
 | Payment method pays Charge | `payment_method_code` = `payment_method_type` | one to many |
 | Currency is quoted in Daily FX rate | `currency_code` = `base_currency` | one to many |
+| Campaign reaches people through Campaign touch | `campaign_sk` | one to many |
+| Rider is reached by Campaign touch | not recorded | one to many |
+| City is home to Driver | `city_code` | one to many |
+| Trip request starts in Zone | `pickup_zone_code` = `zone_code` | many to one |
+| Trip ends in Zone | `dropoff_zone_code` = `zone_code` | many to one |
+| Trip is tracked by Location ping | `trip_id` | one to many |
+| Trip is asked about in Support ticket | `trip_id` | one to many |
+| Charge is queried in Support ticket | `charge_id` | one to many |
 
-### Agreed metrics
+### Shared vocabulary
 
-| Metric | Meaning | Defined in |
+These are the terms reports use. Each is defined once, in the contract named, so a word means the same thing on every dashboard.
+
+| Term | Definition | Defined in |
 | --- | --- | --- |
-| Cancelled trips | Trips cancelled by the rider or the driver before pickup. | [`gold_fact_trip_cancellations`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_cancellations.yaml) |
-| Completed trips | Trips that reached drop-off. | [`gold_fact_trip_completed`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_completed.yaml) |
-| Fare total | Fares charged for completed trips, before tips. | [`gold_fact_trip_completed`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_completed.yaml) |
-| Tips total | Tips riders added to completed trips. | [`gold_fact_trip_completed`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_completed.yaml) |
-| Average fare | The average fare per completed trip. | [`gold_fact_trip_completed`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_completed.yaml) |
-| Average distance km | The average distance of a completed trip, in kilometres. | [`gold_fact_trip_completed`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_completed.yaml) |
-| Average trip duration | Typical length of a completed ride in minutes, used to compare service levels and city performance. | [`gold_fact_trip_completed`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_completed.yaml) |
-| Tip share of fare | How much riders tip relative to what they are charged in fares. | [`gold_fact_trip_completed`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_completed.yaml) |
-| Active drivers | Number of different drivers who completed at least one trip in the period. | [`gold_fact_trip_completed`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_completed.yaml) |
-| Active riders | Number of different riders who took at least one completed trip in the period. | [`gold_fact_trip_completed`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_completed.yaml) |
-| Average rider rating | Average score riders give drivers, a signal of customer satisfaction. | [`gold_fact_trip_completed`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_completed.yaml) |
-| Average surge multiplier | How strongly fares are scaled up by demand on an average trip. | [`gold_fact_trip_completed`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_completed.yaml) |
-| Trip requests | Ride and delivery requests riders made, whether or not a trip followed. | [`gold_fact_trip_requests`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_requests.yaml) |
-| Estimated fare total | The fares quoted to riders when they requested, summed. | [`gold_fact_trip_requests`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_requests.yaml) |
-| Average estimated fare | The average fare quoted per request. | [`gold_fact_trip_requests`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_requests.yaml) |
-| Background checks | Driver background checks run through Checkr. | [`gold_fact_background_checks`](../contracts/operations/checkr/contracts/gold/gold_fact_background_checks.yaml) |
-| Insurance certificates | Insurance certificates drivers supplied at onboarding. | [`gold_fact_insurance_certificates`](../contracts/operations/onboarding/contracts/gold/gold_fact_insurance_certificates.yaml) |
-| Incident reports | Safety incidents reported on trips. | [`gold_fact_incident_reports`](../contracts/operations/trust_safety/contracts/gold/gold_fact_incident_reports.yaml) |
-| Estimated incident cost | The estimated cost of reported incidents. | [`gold_fact_incident_reports`](../contracts/operations/trust_safety/contracts/gold/gold_fact_incident_reports.yaml) |
-| SMS messages | Text messages sent and received through Twilio. | [`gold_fact_sms_logs`](../contracts/operations/twilio/contracts/gold/gold_fact_sms_logs.yaml) |
-| SMS cost | What the text messages cost. Summed as stored, not converted between currencies. | [`gold_fact_sms_logs`](../contracts/operations/twilio/contracts/gold/gold_fact_sms_logs.yaml) |
-| Support tickets | Tickets riders and drivers raised with support. | [`gold_fact_support_tickets`](../contracts/operations/zendesk/contracts/gold/gold_fact_support_tickets.yaml) |
-| Expense receipts | Expense receipts drivers submitted. | [`gold_fact_receipts`](../contracts/payments/driver_expenses/contracts/gold/gold_fact_receipts.yaml) |
-| Expense total | The total on drivers' expense receipts, VAT included. | [`gold_fact_receipts`](../contracts/payments/driver_expenses/contracts/gold/gold_fact_receipts.yaml) |
-| Expense VAT total | The VAT on drivers' expense receipts. | [`gold_fact_receipts`](../contracts/payments/driver_expenses/contracts/gold/gold_fact_receipts.yaml) |
-| Charges | Card charges taken from riders through Stripe. | [`gold_fact_charges`](../contracts/payments/stripe/contracts/gold/gold_fact_charges.yaml) |
-| Charge amount total | The amount charged to riders. Summed as stored, not converted between currencies. | [`gold_fact_charges`](../contracts/payments/stripe/contracts/gold/gold_fact_charges.yaml) |
-| Payouts | Payouts sent to drivers through Stripe. | [`gold_fact_payouts`](../contracts/payments/stripe/contracts/gold/gold_fact_payouts.yaml) |
-| Payout amount total | The amount paid out to drivers. Summed as stored, not converted between currencies. | [`gold_fact_payouts`](../contracts/payments/stripe/contracts/gold/gold_fact_payouts.yaml) |
-| Refunds | Refunds issued to riders against a charge. | [`gold_fact_refunds`](../contracts/payments/stripe/contracts/gold/gold_fact_refunds.yaml) |
-| Refunded amount total | The amount refunded to riders. Summed as stored, not converted between currencies. | [`gold_fact_refunds`](../contracts/payments/stripe/contracts/gold/gold_fact_refunds.yaml) |
-| Gross revenue | Succeeded charges, converted to GBP at the charge day's rate. | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
-| Refund amount | Succeeded refunds against the day's charges, in GBP. | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
-| Net revenue | Gross revenue less refunds, in GBP. | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
-| Platform commission | The platform's take from gross revenue, in GBP. | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
-| Take rate | The share of gross revenue the platform keeps. | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
-| Driver share of gross | Gross revenue less the platform's commission, in GBP. Not what was paid out on the day. | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
-| Refund rate | Refunds as a share of gross revenue. | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
-| Charged trips | Distinct trips with a succeeded charge, cancelled trips excluded. | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
-| Net revenue per charged trip | Net revenue divided by charged trips. | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
-| Gross revenue per charged trip | Gross revenue divided by charged trips. | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
-| Unconverted charges | Charges left out of revenue because their day had no FX rate. Never guessed. | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
-| Days with unconverted charges | Days on which at least one charge was left out for lack of an FX rate. | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
-| Average daily gross revenue | Gross revenue per day that has revenue. | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
-| Average daily net revenue | Net revenue per day that has revenue. | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
-| Completion rate | Of the trips riders requested, the share completed. Summed counts are divided, so a total over days or cities is not an average of daily rates. | [`gold_mart_marketplace_health`](../contracts/shared/shared/contracts/gold/gold_mart_marketplace_health.yaml) |
-| Cancellation rate | Of the trips riders requested, the share cancelled. | [`gold_mart_marketplace_health`](../contracts/shared/shared/contracts/gold/gold_mart_marketplace_health.yaml) |
-| Trips per active driver-day | Completed trips per day a driver was active. The mart's driver_utilization_rate, over any number of days or cities. | [`gold_mart_marketplace_health`](../contracts/shared/shared/contracts/gold/gold_mart_marketplace_health.yaml) |
+| Gross revenue | Sum of **succeeded** charges for completed trips, by the day the charge was created, in GBP | `gold_fact_revenue_daily` |
+| Net revenue | Gross revenue minus **succeeded** refunds on those charges, in GBP | `gold_fact_revenue_daily` |
+| Driver payouts | **Paid** payouts by arrival day, attributed to the driver's home city and vehicle type; not matched to individual trips | `gold_fact_revenue_daily` |
+| Platform commission | LakeRide's take: 25% of gross revenue | `gold_fact_revenue_daily` |
+| Requested trips, completed trips, cancellation rate | Activity by city and request date | `gold_mart_marketplace_health` |
+| Acquisition cost | Ad spend divided by attributed new riders, per day, channel and campaign | `gold_mart_acquisition_cost` |
 
 ### Where the ontology has gaps
 
-- **Sessions, app events and email campaigns** carry a visitor or an email address, not a rider key.
-- **SMS messages** carry a phone number, not a rider or driver key.
-- **Business accounts** are not linked to the riders who travel for them.
-- **Background checks** and **Checkr licence files** match only on licence number.
+An honest ontology shows what is *not* connected:
 
-Each gap is a question for the owning team.
+- **Salesforce accounts and cases** carry no rider, driver or trip key, so business customers cannot yet be joined to the trips they paid for.
+- **Ad campaigns** link to riders only through push notifications; there is no click-to-signup key, so acquisition cost is an aggregate, not per rider.
+- **Twilio SMS logs** carry no rider or driver key in Silver.
 
-## The story: "Why did completion drop in one city?"
+Each gap is a question for the owning team, not a fix the platform can make alone.
 
-**1. The question.** City operations sees completion fall on one day. Open [`gold_mart_marketplace_health`](../contracts/shared/shared/contracts/gold/gold_mart_marketplace_health.yaml): one row per city and day, with requests, completions and cancellations.
+## The story: "Why doesn't revenue match Stripe?"
 
-**2. Who owns the inputs.** Requests and trips belong to Marketplace, charges to Payments, cities to Reference. Each `_domain.yaml` names the owner.
+Use this when you have ten minutes and one person from finance or data in the room. Every step points at a real file in this repository.
 
-**3. What was checked first.** [`silver_lakeride_trip_completed`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_trip_completed.yaml) quarantines a trip that breaks a rule, with the rule it broke. A quarantined trip is not counted.
+### 1. The question
 
-**4. Where the gap is.** [`gold_fact_trip_cancellations`](../contracts/marketplace/lakeride/contracts/gold/gold_fact_trip_cancellations.yaml) gives each cancellation a reason, so the drop leads to a reason, not a guess.
+Finance's Monday report shows net revenue by city. The finance lead asks the question every data team has heard: *"Where does this number come from, and why should I trust it?"*
 
-**5. Change it safely.** Operations wants a new rule on trips. That is a change to one contract, reviewed in a pull request.
+Open [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml). The answer is written down, not tribal: gross revenue is the sum of succeeded Stripe charges, joined to completed trips by `trip_id`; net revenue is gross minus succeeded refunds; one row per day, city and vehicle type, in GBP. Every amount is converted with that day's rate from `gold_fact_fx_rates_daily`; an amount with no rate is left out and counted in `unconverted_count`, never guessed.
+
+*Talking point:* an AI agent asked the same question can read this same file, so its answer matches what a person would find.
+
+### 2. Who owns the inputs
+
+The charges come from Payments. Open [`payments/_domain.yaml`](../contracts/payments/_domain.yaml): the owner is Finance Engineering, with a named contact and alert channels. Trips come from Marketplace, owned by Platform Data Engineering. The revenue product itself sits in Shared: Platform Data Engineering builds and runs it, and Finance is the accountable business owner who signs off what "revenue" means.
+
+*Talking point:* when the number is wrong, you know who to call before you open a notebook.
+
+### 3. What gets checked before a charge counts
+
+Open [`silver_stripe_charges`](../contracts/payments/stripe/contracts/silver/silver_stripe_charges.yaml):
+
+- **`charge_id` is the primary key**, so a payment exported twice is counted once.
+- **Amounts must be between 0 and 1,000,000**, and every charge needs a rider and a timestamp.
+- **Currency must be one of eight listed codes.** A charge in any other currency is held back rather than counted.
+
+Rows that fail go to a quarantine table with the rule they broke, and the clean rows carry on. Show the quarantine screenshot in the README: each held row names its rule.
+
+### 4. The rules on the answer itself
+
+Back in the revenue contract, the output has its own checks:
+
+- `refund_le_gross`: refunds for a day can never exceed that day's gross revenue.
+- `net_revenue_non_negative`: net revenue never goes below zero.
+
+*Talking point:* the input checks catch bad rows; these catch a bad join or a bad calculation. A row that breaks them is quarantined, not published.
+
+### 5. When the data is late
+
+Payments promises Bronze within two hours and Silver within five (`slo.freshness` in `payments/_domain.yaml`). If Stripe's export stops, the service-level check breaches and alerts Finance Engineering, instead of the dashboard quietly showing stale revenue.
+
+### 6. Change it safely
+
+Finance wants to accept a new currency. That is a one-line change to the accepted-values rule in the Silver charges contract, made on a branch and reviewed in a pull request like any code change. The [walkthrough](data-product-walkthrough.md#try-a-reviewed-change) shows the steps. With LakeLogic Platform you can instead ask a data agent in plain English. It proposes the edit, the change arrives as a pull request, and a person reviews it the same way.
+
+### The close
+
+Revenue is no longer a number someone produced. It has an owner, a written definition, checks on its inputs and on itself, a freshness promise, and a review process for changing any of them, and every team in the estate uses the same pattern. People and AI agents read the same file.
+
+## Other stories in the same estate
+
+- **Driver 360.** One driver's profile, payouts and background checks in one view, joined across Marketplace, Payments and Operations, with personal data classified at the source and an [erasure workflow](erasure-requests.md) that covers it.
+- **Marketplace health.** Requests, completions, cancellation rate and revenue by city and day. The [walkthrough](data-product-walkthrough.md) follows it end to end.
+- **Acquisition cost.** Spend from Google Ads, Meta Ads and HubSpot campaigns against attributed new riders, per day, channel and campaign.
 
 ## What this is not
 
-LakeRide is a reference project with synthetic data. It shows the pattern. It does not prove production performance, financial accuracy or regulatory compliance.
+LakeRide is a reference project with synthetic data. It shows the pattern; it does not prove production performance, financial accuracy or regulatory compliance. Confirm business definitions, currencies, permissions and service levels with the real owners before relying on any of it.
+
+<sub>The diagrams on this page are generated from the contracts by [`scripts/render_business_case_diagrams.py`](../scripts/render_business_case_diagrams.py). Re-run it after changing contracts.</sub>

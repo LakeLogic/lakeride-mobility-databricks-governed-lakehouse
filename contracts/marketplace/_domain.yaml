@@ -332,6 +332,13 @@ relationships:
   x-columns:
     Trip: trip_id
     Incident report: trip_id
+- from: Trip
+  verb: earns
+  to: Net revenue
+  cardinality: many_to_many
+  x-columns:
+    Trip: city_code
+    Net revenue: city_code
 - from: Rider
   verb: receives
   to: Push notification
@@ -339,6 +346,38 @@ relationships:
   x-columns:
     Rider: rider_id
     Push notification: rider_id
+- from: Rider
+  verb: is reached by
+  to: Campaign touch
+  cardinality: one_to_many
+- from: Trip request
+  verb: starts in
+  to: Zone
+  cardinality: many_to_one
+  x-columns:
+    Trip request: pickup_zone_code
+    Zone: zone_code
+- from: Trip
+  verb: ends in
+  to: Zone
+  cardinality: many_to_one
+  x-columns:
+    Trip: dropoff_zone_code
+    Zone: zone_code
+- from: Trip
+  verb: is tracked by
+  to: Location ping
+  cardinality: one_to_many
+  x-columns:
+    Trip: trip_id
+    Location ping: trip_id
+- from: Trip
+  verb: is asked about in
+  to: Support ticket
+  cardinality: one_to_many
+  x-columns:
+    Trip: trip_id
+    Support ticket: trip_id
 
 concepts:
   Rider:

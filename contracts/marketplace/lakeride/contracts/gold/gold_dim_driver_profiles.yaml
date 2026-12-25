@@ -2,7 +2,7 @@ version: 1.0.0
 
 info:
   data_product: rider_and_driver_profiles
-  data_product_output: gold_dim_driver_profiles
+  data_product_output: dim_driver
   title: Gold — Dim Driver Profiles (SCD2)
   target_layer: gold
   description: Driver profile history for a ride-hailing marketplace, capturing each
@@ -53,7 +53,7 @@ model:
   - name: updated_at
     type: timestamp
     required: false
-    description: When the driver's profile last changed. Orders the history versions.
+    description: When the driver's profile last changed. A new version of the row starts here.
   - name: effective_from
     type: timestamp
     required: false
