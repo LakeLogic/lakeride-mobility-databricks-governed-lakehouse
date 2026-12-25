@@ -10,7 +10,7 @@ Use this path when you want to inspect the catalogs and tables without installin
 
 The `nb_00_setup.py` notebook reads every `_system.yaml` under `contracts/` and creates one catalog per domain, the layer schemas, and the landing and log Volumes. The pipeline driver creates the tables.
 
-It does **not** deploy the schedulable jobs that come with the Databricks Asset Bundle. Use [Run it](../README.md#run-it) in the README when you want the complete job-based demo.
+It does **not** deploy the schedulable jobs that come with the Databricks Asset Bundle. Use [Run it](../README.md#quick-start) in the README when you want the complete job-based demo.
 
 ## Provision the structures
 
@@ -41,7 +41,7 @@ Alternatively, deploy the Asset Bundle later. Run `pl_test_synthetic_seed`, then
 | Goal | Recommended path |
 | --- | --- |
 | See the catalogs, schemas and Volumes quickly | `nb_00_setup.py` notebook |
-| Run the complete scheduled workflow | Asset Bundle, see [Run it](../README.md#run-it) |
+| Run the complete scheduled workflow | Asset Bundle, see [Run it](../README.md#quick-start) |
 | Inspect every stage manually | [Manual run guide](manual-run.md) |
 
 ## Clean up

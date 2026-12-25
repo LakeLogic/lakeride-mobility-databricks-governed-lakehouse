@@ -8,16 +8,16 @@
 
 **Business question: how do trip demand, completion and revenue vary by city and day?**
 
-The Shared marketplace-health mart combines Marketplace activity with Payments charges. Domain teams retain their source definitions; the Shared contract defines the combined product.
+The Shared marketplace-health mart combines Marketplace activity with the daily revenue product. Domain teams retain their source definitions; the Shared contract defines the combined product.
 
 | Step | Inspect | Learn |
 | --- | --- | --- |
 | Ingestion | [Marketplace registry](../contracts/marketplace/lakeride/_system.yaml) | Contract selection, bindings and environment settings |
 | Clean requests | [Silver trip requests](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_trip_requests.yaml) | Field checks, request-key deduplication and Delta streaming with `available_now` |
-| Payment data | [Silver charges](../contracts/payments/stripe/contracts/silver/silver_stripe_charges.yaml) | A separately owned schema, quality checks and incremental configuration |
+| Revenue | [Daily revenue](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) | The one definition of revenue: succeeded charges for completed trips, in GBP |
 | Shared output | [Marketplace-health mart](../contracts/shared/shared/contracts/gold/gold_mart_marketplace_health.yaml) | Cross-catalog links, aggregation, consistency rules and full-refresh overwrite |
 
-`available_now` processes currently available input; it does not mean a continuously running stream. Read the mart SQL and `links` together: the output grain is **one row per `(kpi_date, city_code)`**, activity is attributed using request dates, and revenue uses charges joined to completed trips. Confirm currency and business definitions before using this as financial reporting.
+`available_now` processes currently available input; it does not mean a continuously running stream. Read the mart SQL and `links` together: the output grain is **one row per `(kpi_date, city_code)`**, activity is dated by the trip request, and revenue by the day the charge was created. A late charge can therefore fall on a different day from its trip.
 
 ### Query the result
 

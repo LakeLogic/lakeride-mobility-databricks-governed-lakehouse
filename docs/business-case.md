@@ -36,10 +36,10 @@ Ownership is declared in each domain's `_domain.yaml`, with a contact and alert 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/lakeride_systems_dark.svg">
-  <img alt="LakeRide systems: Marketplace, Payments and Reference feed Daily revenue and Marketplace health; Marketplace, Payments and Operations feed Driver 360; Marketing feeds Acquisition cost; Business has no shared product yet" src="images/lakeride_systems_light.svg" width="640">
+  <img alt="LakeRide systems: Marketplace, Payments and Reference feed Daily revenue; Marketplace and Reference feed Marketplace health, which also reads Daily revenue; Marketplace, Payments and Operations feed Driver 360; Marketing feeds Acquisition cost; Business has no shared product yet" src="images/lakeride_systems_light.svg" width="640">
 </picture>
 
-*Each domain circle is sized by its number of contracts. Lines show which domains each Shared product reads from, taken from the table paths in its contract. Business (Salesforce) feeds no Shared product yet.*
+*Each domain circle is sized by its number of contracts. Lines show which domains each Shared product reads from, taken from the table paths in its contract. Marketplace health also reads Daily revenue. Business (Salesforce) feeds no Shared product yet.*
 
 Three keys hold the estate together:
 
@@ -51,52 +51,95 @@ Each system lands its files in its own folder, moves through Bronze (as received
 
 ## Business ontology
 
-The systems above are where data comes from. The business map is what the business talks about: LakeRide's main concepts, their owners and the data contracts that hold them. Concepts and relationships start as a curated proposal. When an owning team agrees one, it is recorded in that domain's `_domain.yaml` and arrives as a pull request. The identifier counts come from the contracts. Missing links are questions for the owning teams.
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/lakeride_ontology_dark.svg">
-  <img alt="LakeRide business ontology: Trip at the centre, joined to Rider, Driver, City and Charge; each circle sized by how many Silver contracts carry its key, coloured by owning domain" src="images/lakeride_ontology_light.svg" width="640">
+  <img alt="LakeRide business ontology: 11 concepts; Trip, Charge, Driver, City and Zone have the most links" src="images/lakeride_ontology_light.svg" width="760">
 </picture>
 
-*Circle size is how many Silver contracts contain the concept's identifier: `driver_id` appears in 11, `rider_id` in 9, `city_code` in 8, `trip_id` in 6. A shared column name is a hint, not proof of a valid join or of the same meaning; each relationship below says how it joins and whether a person has confirmed it. Colour is the owning domain; labels on lines name the joining key.*
+*The core concepts only; every one is listed below. Circle size is how many Silver contracts carry the concept's identifier. A shared column name is a hint, not proof of a valid join; the relationships below say how each one joins.*
 
-### Core entities
+### Concepts
 
-The **identifier** is the entity's own key. The **canonical contract** is the LakeLogic contract that holds the cleaned record; the **source system** is where it originates.
-
-| Entity | Meaning | Identifier | Owner | Source system | Canonical contract |
-| --- | --- | --- | --- | --- | --- |
-| Rider | A person who books trips | `rider_id` | Marketplace | LakeRide app | [`silver_lakeride_rider_profiles`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_rider_profiles.yaml) |
-| Driver | A person approved to drive, with a home city and vehicle type | `driver_id` | Marketplace | LakeRide app | [`silver_lakeride_driver_profiles`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_driver_profiles.yaml) |
-| Trip request | A rider asking for a ride; may never become a trip | request key | Marketplace | LakeRide app | [`silver_lakeride_trip_requests`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_trip_requests.yaml) |
-| Trip | A completed ride by one driver for one rider | `trip_id` | Marketplace | LakeRide app | [`silver_lakeride_trip_completed`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_trip_completed.yaml) |
-| Cancellation | A trip that ended before completion, with a reason | `trip_id` | Marketplace | LakeRide app | [`silver_lakeride_trip_cancellations`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_trip_cancellations.yaml) |
-| Charge | Money taken from a rider for a trip | `charge_id` | Payments | Stripe | [`silver_stripe_charges`](../contracts/payments/stripe/contracts/silver/silver_stripe_charges.yaml) |
-| Refund | Money returned against a charge | `refund_id` | Payments | Stripe | [`silver_stripe_refunds`](../contracts/payments/stripe/contracts/silver/silver_stripe_refunds.yaml) |
-| Payout | Money paid to a driver | `payout_id` | Payments | Stripe | [`silver_stripe_payouts`](../contracts/payments/stripe/contracts/silver/silver_stripe_payouts.yaml) |
-| Expense receipt | A driver's expense claim, read from a photo | receipt key | Payments | Driver expenses | [`silver_driver_expenses_receipts`](../contracts/payments/driver_expenses/contracts/silver/silver_driver_expenses_receipts.yaml) |
-| Background check | A Checkr screening result for a driver | check key | Operations | Checkr | [`silver_checkr_background_checks`](../contracts/operations/checkr/contracts/silver/silver_checkr_background_checks.yaml) |
-| Driver document | A driving licence or insurance certificate, read from a PDF or image | document key | Operations | Onboarding | [`onboarding`](../contracts/operations/onboarding/contracts/silver/) |
-| Safety incident | A Trust & Safety report about a driver or trip | incident key | Operations | Trust & Safety | [`silver_trust_safety_incident_reports`](../contracts/operations/trust_safety/contracts/silver/silver_trust_safety_incident_reports.yaml) |
-| Support ticket | A Zendesk ticket about a rider, driver, trip or charge | ticket key | Operations | Zendesk | [`silver_zendesk_support_tickets`](../contracts/operations/zendesk/contracts/silver/silver_zendesk_support_tickets.yaml) |
-| Campaign | A paid or owned marketing campaign | `campaign_id` | Marketing | Google Ads, Meta Ads, HubSpot | Google Ads, Meta Ads, HubSpot Silver contracts |
-| City | A market LakeRide operates in | `city_code` | Reference | Internal | [`gold_dim_city_master`](../contracts/reference/internal/contracts/gold/gold_dim_city_master.yaml) |
-| Vehicle type | The class of car a driver operates | vehicle type code | Reference | Internal | [`gold_dim_vehicle_type`](../contracts/reference/internal/contracts/gold/gold_dim_vehicle_type.yaml) |
+| Concept | Meaning | Identifier | Owner | Contract |
+| --- | --- | --- | --- | --- |
+| Rider | A person with a LakeRide account who books trips. | `rider_id` | Marketplace | [`silver_lakeride_rider_profiles`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_rider_profiles.yaml) |
+| Driver | A person who carries out trips in their own vehicle. | `driver_id` | Marketplace | [`silver_lakeride_driver_profiles`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_driver_profiles.yaml) |
+| Trip request | A rider asking for a ride, with the estimated fare and surge multiplier. | `request_id` | Marketplace | [`silver_lakeride_trip_requests`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_trip_requests.yaml) |
+| Trip | A completed ride, with fare, tip, distance and both ratings. | `trip_id` | Marketplace | [`silver_lakeride_trip_completed`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_trip_completed.yaml) |
+| Trip cancellation | A booked ride called off by the rider, the driver or the platform, with a reason and any fee. | `cancellation_id` | Marketplace | [`silver_lakeride_trip_cancellations`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_trip_cancellations.yaml) |
+| Location ping | One reading of a driver's position and speed. | `telemetry_id` | Marketplace | [`silver_lakeride_driver_telemetry`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_driver_telemetry.yaml) |
+| Rider app event | One action a rider took in the app, such as opening a screen. | `event_id` | Marketplace | [`silver_lakeride_rider_app_events`](../contracts/marketplace/lakeride/contracts/silver/silver_lakeride_rider_app_events.yaml) |
+| Charge | Money taken from a rider for a trip, and whether it was collected. | `charge_id` | Payments | [`silver_stripe_charges`](../contracts/payments/stripe/contracts/silver/silver_stripe_charges.yaml) |
+| Refund | Money returned to a rider against a charge. | `refund_id` | Payments | [`silver_stripe_refunds`](../contracts/payments/stripe/contracts/silver/silver_stripe_refunds.yaml) |
+| Payout | Money sent to a driver's bank account. | `payout_id` | Payments | [`silver_stripe_payouts`](../contracts/payments/stripe/contracts/silver/silver_stripe_payouts.yaml) |
+| Expense receipt | A receipt a driver sent in for fuel, charging or servicing. | `receipt_number` | Payments | [`silver_driver_expenses_receipts`](../contracts/payments/driver_expenses/contracts/silver/silver_driver_expenses_receipts.yaml) |
+| Background check | A screening report on a driver, with its result and final decision. | `report_id` | Operations | [`silver_checkr_background_checks`](../contracts/operations/checkr/contracts/silver/silver_checkr_background_checks.yaml) |
+| Driving licence | A driver's licence, read from the document uploaded at sign up. | `licence_no` | Operations | [`silver_onboarding_driving_licences`](../contracts/operations/onboarding/contracts/silver/silver_onboarding_driving_licences.yaml) |
+| Insurance certificate | Proof that a driver's vehicle is insured, with the cover dates. | `policy_reference` | Operations | [`silver_onboarding_insurance_certificates`](../contracts/operations/onboarding/contracts/silver/silver_onboarding_insurance_certificates.yaml) |
+| Incident report | A safety incident on a trip, with what happened and its estimated cost. | `incident_id` | Operations | [`silver_trust_safety_incident_reports`](../contracts/operations/trust_safety/contracts/silver/silver_trust_safety_incident_reports.yaml) |
+| Support ticket | A question or complaint from a rider or driver, from first contact to solved. | `ticket_id` | Operations | [`silver_zendesk_support_tickets`](../contracts/operations/zendesk/contracts/silver/silver_zendesk_support_tickets.yaml) |
+| Push notification | One marketing message sent to a rider's phone, with when it was delivered and opened. | `notification_id` | Marketing | [`silver_hubspot_push_notifications`](../contracts/marketing/hubspot/contracts/silver/silver_hubspot_push_notifications.yaml) |
+| Campaign | A named piece of marketing LakeRide runs to win or keep riders, on one or more channels. | `campaign_id` | Marketing | [`gold_dim_campaign`](../contracts/shared/shared/contracts/gold/gold_dim_campaign.yaml) |
+| Business account | A company that buys rides for its staff. | `Id` | Business | [`silver_salesforce_accounts`](../contracts/business/salesforce/contracts/silver/silver_salesforce_accounts.yaml) |
+| Contact | A person at a business account. | `Id` | Business | [`silver_salesforce_contacts`](../contracts/business/salesforce/contracts/silver/silver_salesforce_contacts.yaml) |
+| Opportunity | A possible sale to a business account, with its stage and amount. | `Id` | Business | [`silver_salesforce_opportunities`](../contracts/business/salesforce/contracts/silver/silver_salesforce_opportunities.yaml) |
+| Business contract | A signed agreement with a business account, with a monthly commitment. | `Id` | Business | [`silver_salesforce_contracts`](../contracts/business/salesforce/contracts/silver/silver_salesforce_contracts.yaml) |
+| Case | A support case raised by a business account. | `Id` | Business | [`silver_salesforce_cases`](../contracts/business/salesforce/contracts/silver/silver_salesforce_cases.yaml) |
+| City | A city where LakeRide runs, with its time zone, currency and launch date. | `city_code` | Reference | [`silver_internal_city_master`](../contracts/reference/internal/contracts/silver/silver_internal_city_master.yaml) |
+| Zone | A neighbourhood within a city, used for pickup and drop off. | `zone_code` | Reference | [`silver_internal_zones`](../contracts/reference/internal/contracts/silver/silver_internal_zones.yaml) |
+| Vehicle type | A class of vehicle, with its seats and service tier. | `vehicle_type_code` | Reference | [`silver_internal_dim_vehicle_type_seed`](../contracts/reference/internal/contracts/silver/silver_internal_dim_vehicle_type_seed.yaml) |
+| Cancellation reason | Why a trip was cancelled, who is responsible, and whether a fee applies. | `reason_code` | Reference | [`silver_internal_dim_cancellation_reason_seed`](../contracts/reference/internal/contracts/silver/silver_internal_dim_cancellation_reason_seed.yaml) |
+| Currency | A currency, with its symbol and decimal places. | `currency_code` | Reference | [`silver_internal_dim_currency_seed`](../contracts/reference/internal/contracts/silver/silver_internal_dim_currency_seed.yaml) |
+| Payment method | A way to pay, such as card or wallet, and whether it settles at once. | `payment_method_code` | Reference | [`silver_internal_dim_payment_method_seed`](../contracts/reference/internal/contracts/silver/silver_internal_dim_payment_method_seed.yaml) |
+| Daily FX rate | The rate between two currencies on one day. | `rate_date` | Reference | [`silver_internal_fx_rates_daily`](../contracts/reference/internal/contracts/silver/silver_internal_fx_rates_daily.yaml) |
+| Net revenue | What riders paid for completed trips, less what was refunded to them. | `net_revenue_amount` | Shared | [`gold_fact_revenue_daily`](../contracts/shared/shared/contracts/gold/gold_fact_revenue_daily.yaml) |
+| Campaign touch | One contact a campaign made with a person, such as an email opened, a push delivered or a web visit. | `touch_id` | Shared | [`gold_fact_campaign_touch`](../contracts/shared/shared/contracts/gold/gold_fact_campaign_touch.yaml) |
 
 ### Relationships
 
-Each relationship is a business sentence with the keys that join it. **Agreed** means the owning team has recorded it in `_domain.yaml`, sometimes with different wording. **Curated** means it is proposed here only.
-
-| Relationship | Joins on | Expected cardinality | Status |
-| --- | --- | --- | --- |
-| Rider books Trip | `rider_id` | one rider, many trips | agreed, as *Rider takes Trip completed* |
-| Driver completes Trip | `driver_id` | one driver, many trips | agreed, as *Driver carries out Trip completed* |
-| Trip happens in City | `city_code` | one city, many trips | curated |
-| Charge pays for Trip | `trip_id` | one trip, at most one charge | agreed, as *Trip completed is billed by Charge*, one to many. Reconcile the cardinality. |
-| Refund reverses part of Charge | `charge_id` | one charge, many refunds | curated |
-| Payout pays Driver | `driver_id` | one driver, many payouts; not linked to trips | curated |
-
-The registries record nine more agreed relationships: eight in Marketplace, such as *Driver is screened by Background check* and *Rider raises Support ticket*, and one in Operations. Two business concepts are also agreed: Business account and Daily FX rate. The curated relationships above are still open questions for the owners.
+| Relationship | Joins on | How many |
+| --- | --- | --- |
+| Rider places Trip request | `rider_id` | one to many |
+| Rider takes Trip | `rider_id` | one to many |
+| Driver carries out Trip | `driver_id` | one to many |
+| Rider is named in Trip cancellation | `rider_id` | one to many |
+| Driver is named in Trip cancellation | `driver_id` | one to many |
+| Driver sends Location ping | `driver_id` | one to many |
+| Rider generates Rider app event | `rider_id` | one to many |
+| Trip is billed by Charge | `trip_id` | one to many |
+| Driver is screened by Background check | `driver_id` | one to many |
+| Driver holds Driving licence | `driver_id` | one to many |
+| Driver is insured by Insurance certificate | `driver_id` | one to many |
+| Driver is paid by Payout | `driver_id` | one to many |
+| Driver claims Expense receipt | `driver_id` | one to many |
+| Rider raises Support ticket | `rider_id` | one to many |
+| Driver raises Support ticket | `driver_id` | one to many |
+| Trip is reported in Incident report | `trip_id` | one to many |
+| Charge is returned by Refund | `charge_id` | one to many |
+| Charge is counted in Net revenue | `created_at` = `kpi_date` | many to many |
+| Refund is taken off Net revenue | not recorded | many to many |
+| Trip earns Net revenue | `city_code` | many to many |
+| Rider receives Push notification | `rider_id` | one to many |
+| Business account employs Contact | `Id` = `AccountId` | one to many |
+| Business account is offered Opportunity | `Id` = `AccountId` | one to many |
+| Business account signs Business contract | `Id` = `AccountId` | one to many |
+| Business account raises Case | `Id` = `AccountId` | one to many |
+| Contact is named in Case | `Id` = `ContactId` | one to many |
+| City is divided into Zone | `city_code` | one to many |
+| City hosts Trip | `city_code` | one to many |
+| Vehicle type classifies Driver | `vehicle_type_code` = `vehicle_type` | one to many |
+| Cancellation reason explains Trip cancellation | `reason_code` = `cancel_reason_code` | one to many |
+| Currency prices Charge | `currency_code` = `currency` | one to many |
+| Payment method pays Charge | `payment_method_code` = `payment_method_type` | one to many |
+| Currency is quoted in Daily FX rate | `currency_code` = `base_currency` | one to many |
+| Campaign reaches people through Campaign touch | `campaign_sk` | one to many |
+| Rider is reached by Campaign touch | not recorded | one to many |
+| City is home to Driver | `city_code` | one to many |
+| Trip request starts in Zone | `pickup_zone_code` = `zone_code` | many to one |
+| Trip ends in Zone | `dropoff_zone_code` = `zone_code` | many to one |
+| Trip is tracked by Location ping | `trip_id` | one to many |
+| Trip is asked about in Support ticket | `trip_id` | one to many |
+| Charge is queried in Support ticket | `charge_id` | one to many |
 
 ### Shared vocabulary
 
