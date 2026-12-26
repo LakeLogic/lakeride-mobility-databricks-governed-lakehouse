@@ -1,0 +1,22 @@
+# How LakeLogic keeps this blueprint's demo current.
+#
+# Each night LakeLogic runs the generator for a 14 day window ending today, then runs every contract in
+# contracts/ on its local engine (polars) against what the generator landed, and records the results in
+# the demo organisation. Nothing runs on Databricks.
+#
+# Run the same thing on your laptop:
+#   cd scripts/lakeride_data && python -m generators.generate --scale demo --out ../../data --end today
+refresh:
+  generator:
+    workdir: scripts/lakeride_data          # where the generator module is run from
+    module: generators.generate             # run as: python -m <module> <args>
+    args: [--scale, demo, --out, "{out}", --end, "{end}"]
+  landing: landing                          # under {out}: <domain>/<system>/ for each system
+  contracts: contracts                      # <domain>/<system>/_system.yaml
+  environment: dev
+  # The first refresh of a demo with no history fills this in once, oldest day first, so trends have a past:
+  # the marketplace and payments domains every third day for the last 30 days.
+  history:
+    days: 30
+    every: 3
+    only: [marketplace, payments]

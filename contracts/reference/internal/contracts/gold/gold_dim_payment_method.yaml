@@ -2,7 +2,7 @@ version: 1.0.0
 
 info:
   data_product: reference_data
-  data_product_output: dim_payment_method
+  data_product_output: gold_dim_payment_method
   title: Gold — Dim Payment Method
   target_layer: gold
   description: A reference list of the ways customers can pay, each with a short code,

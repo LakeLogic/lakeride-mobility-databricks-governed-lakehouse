@@ -1,8 +1,8 @@
 version: 1.0.0
 
 info:
-  data_product: trip_performance
-  data_product_output: fact_trip_daily_kpis
+  data_product: ride_demand_and_fulfilment
+  data_product_output: gold_fact_trip_completed_daily
   title: Gold — Fact Trip Completed Daily
   target_layer: gold
   description: Daily totals of completed rides from the lakeride system, covering

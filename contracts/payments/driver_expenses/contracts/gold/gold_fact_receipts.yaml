@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: driver_expenses
+  data_product_output: gold_fact_receipts
   title: Gold — Fact Receipts
   target_layer: gold
   description: 'grain: one row per driver expense receipt'

@@ -2,7 +2,7 @@ version: 1.0.0
 
 info:
   data_product: reference_data
-  data_product_output: dim_vehicle_type
+  data_product_output: gold_dim_vehicle_type
   title: Gold — Dim Vehicle Type
   target_layer: gold
   description: Reference data listing vehicle types, each with a short code, a human-readable

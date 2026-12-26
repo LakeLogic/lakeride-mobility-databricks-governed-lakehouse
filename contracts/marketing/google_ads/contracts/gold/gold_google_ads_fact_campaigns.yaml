@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: ad_campaigns
+  data_product_output: gold_google_ads_fact_campaigns
   title: Gold — Fact Campaigns (Google Ads)
   target_layer: gold
   description: Daily advertising performance figures from Google Ads, broken down
@@ -11,8 +13,6 @@ info:
   table_name: '{gold_layer}_google_ads_fact_campaigns'
   system: google_ads
   domain: marketing
-  data_product: cross_channel_campaign_performance
-  data_product_output: gold_google_ads_fact_campaigns
 
 model:
   fields:

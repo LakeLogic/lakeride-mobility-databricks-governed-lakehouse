@@ -111,7 +111,49 @@ silver_layer: silver
 gold_layer: gold
 
 # ── Data Products ──────────────────────────────────────────────────────────
-products: []
+products:
+- id: rider_payments
+  name: Rider Payments
+  description: What riders were charged and what was refunded.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_charges
+    name: Gold — Fact Charges
+    kind: table
+  - id: gold_fact_charges_daily
+    name: Gold — Fact Charges Daily
+    kind: table
+  - id: gold_fact_refunds
+    name: Gold — Fact Refunds
+    kind: table
+  - id: gold_fact_refunds_daily
+    name: Gold — Fact Refunds Daily
+    kind: table
+- id: driver_payouts
+  name: Driver Payouts
+  description: What drivers were paid, and when.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_payouts
+    name: Gold — Fact Payouts
+    kind: table
+  - id: gold_fact_payouts_daily
+    name: Gold — Fact Payouts Daily
+    kind: table
+- id: driver_expenses
+  name: Driver Expenses
+  description: Expense receipts drivers sent in, read from documents.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_receipts
+    name: Gold — Fact Receipts
+    kind: table
+  - id: gold_fact_receipts_daily
+    name: Gold — Fact Receipts Daily
+    kind: table
+  - id: gold_dim_service
+    name: Gold — Dim Service
+    kind: table
 
 # Hold period per layer (Lakehouse Studio).
 retention:

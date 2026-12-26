@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: rider_payments
+  data_product_output: gold_fact_refunds_daily
   title: Gold — Fact Refunds Daily
   target_layer: gold
   description: Daily refund totals show how much money was returned to customers on

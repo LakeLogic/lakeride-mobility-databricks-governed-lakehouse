@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: rider_payments
+  data_product_output: gold_fact_charges_daily
   title: Gold — Fact Charges Daily
   target_layer: gold
   description: Daily charge activity recorded against a calendar day, sourced from

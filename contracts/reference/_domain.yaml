@@ -15,7 +15,7 @@ ownership:
   contacts:
   - name: Platform Data Lead
     role: oncall
-    email: ${DOMAIN_CONTACT_REFERENCE:-${DOMAIN_CONTACT_MARKETPLACE}}
+    email: data-engineering@lakeride.com
   cost_center: platform_engineering
   jira_project: DPLAT
 
@@ -132,43 +132,43 @@ gold_layer: gold
 
 # ── Data Products ──────────────────────────────────────────────────────────
 products:
-  - id: reference_data
-    name: Reference Data
-    description: 'Shared dimensions: calendar, geography, currency and ride classifications.'
-    lifecycle: active
-    expected_outputs:
-    - id: dim_date
-      name: Date
-      kind: table
-    - id: dim_city
-      name: City
-      kind: table
-    - id: dim_country
-      name: Country
-      kind: table
-    - id: dim_currency
-      name: Currency
-      kind: table
-    - id: dim_payment_method
-      name: Payment Method
-      kind: table
-    - id: dim_vehicle_type
-      name: Vehicle Type
-      kind: table
-    - id: dim_surge_tier
-      name: Surge Tier
-      kind: table
-    - id: dim_cancellation_reason
-      name: Cancellation Reason
-      kind: table
-  - id: fx_rates
-    name: FX Rates
-    description: Daily foreign exchange rates for currency conversion.
-    lifecycle: active
-    expected_outputs:
-    - id: fact_fx_rate_daily
-      name: FX Rate Daily
-      kind: table
+- id: reference_data
+  name: Reference Data
+  description: Calendar, cities, countries, currencies and the code lists every domain joins to.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_dim_date
+    name: Gold — Dim Date
+    kind: table
+  - id: gold_dim_city_master
+    name: Gold — Dim City Master (SCD2)
+    kind: table
+  - id: gold_dim_country
+    name: Gold — Dim Country
+    kind: table
+  - id: gold_dim_currency
+    name: Gold — Dim Currency
+    kind: table
+  - id: gold_dim_payment_method
+    name: Gold — Dim Payment Method
+    kind: table
+  - id: gold_dim_vehicle_type
+    name: Gold — Dim Vehicle Type
+    kind: table
+  - id: gold_dim_surge_tier
+    name: Gold — Dim Surge Tier
+    kind: table
+  - id: gold_dim_cancellation_reason
+    name: Gold — Dim Cancellation Reason
+    kind: table
+- id: fx_rates
+  name: Exchange Rates
+  description: Daily exchange rates between currencies.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_fx_rates_daily
+    name: Gold — Fact Fx Rates Daily
+    kind: table
 
 relationships:
 - from: City

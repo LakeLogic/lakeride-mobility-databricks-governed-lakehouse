@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: incident_reporting
+  data_product_output: gold_fact_incident_reports_daily
   title: Gold — Fact Incident Reports Daily
   target_layer: gold
   description: 'grain: one row per day'

@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: digital_behaviour_analytics
+  data_product_output: gold_google_analytics_dim_event_name
   title: Gold — Dim Event Name
   target_layer: gold
   description: A reference list of the user actions and events tracked in Google Analytics,

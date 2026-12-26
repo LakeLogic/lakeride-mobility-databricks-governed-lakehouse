@@ -1,14 +1,14 @@
 version: 1.0.0
 
 info:
+  data_product: sales_pipeline
+  data_product_output: gold_fact_opportunities
   title: Gold — Fact Opportunities
   target_layer: gold
   description: 'grain: one row per Salesforce opportunity'
   table_name: '{gold_layer}_fact_opportunities'
   system: salesforce
   domain: business
-  data_product: sales_opportunities
-  data_product_output: gold_fact_opportunities
 
 model:
   fields:

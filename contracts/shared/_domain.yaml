@@ -11,7 +11,7 @@ ownership:
   contacts:
   - name: Platform Data Lead
     role: oncall
-    email: ${DOMAIN_CONTACT_SHARED:-${DOMAIN_CONTACT_MARKETPLACE}}
+    email: data-engineering@lakeride.com
   cost_center: platform_engineering
   jira_project: DPLAT
 
@@ -114,52 +114,52 @@ gold_layer: gold
 
 # ── Data Products ──────────────────────────────────────────────────────────
 products:
-  - id: marketplace_health
-    name: Marketplace Health
-    description: Cross-domain view of supply, demand, reliability and support load.
-    lifecycle: active
-    expected_outputs:
-    - id: mart_marketplace_health
-      name: Marketplace Health
-      kind: table
-  - id: revenue_reporting
-    name: Revenue Reporting
-    description: Daily revenue across trips and payments.
-    lifecycle: active
-    expected_outputs:
-    - id: fact_revenue_daily
-      name: Revenue Daily
-      kind: table
-  - id: acquisition_cost
-    name: Acquisition Cost
-    description: Cost to acquire riders and drivers across channels.
-    lifecycle: active
-    expected_outputs:
-    - id: mart_acquisition_cost
-      name: Acquisition Cost
-      kind: table
-  - id: driver_360
-    name: Driver 360
-    description: One view of each driver across trips, payments, checks and support.
-    lifecycle: active
-    expected_outputs:
-    - id: dim_driver_360
-      name: Driver 360
-      kind: table
-  - id: campaign_reach
-    name: Campaign Reach
-    description: Who each campaign reached across email, push and web, and whether they are a rider, a driver or not yet a customer.
-    lifecycle: proposed
-    expected_outputs:
-    - id: dim_campaign
-      name: Campaign
-      kind: table
-    - id: dim_customer
-      name: Customer
-      kind: table
-    - id: fact_campaign_touch
-      name: Campaign Touch
-      kind: table
+- id: marketplace_health
+  name: Marketplace Health
+  description: Requests, completions, cancellations, active drivers and revenue for each city and day.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_mart_marketplace_health
+    name: Gold — Mart Marketplace Health
+    kind: table
+- id: revenue_reporting
+  name: Revenue
+  description: Gross revenue, commission, payouts and refunds for each city, vehicle type and day.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_revenue_daily
+    name: Gold — Fact Revenue Daily
+    kind: table
+- id: acquisition_cost
+  name: Acquisition Cost
+  description: What a new rider cost, by campaign and day.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_mart_acquisition_cost
+    name: Gold — Mart Acquisition Cost
+    kind: table
+- id: driver_360
+  name: Driver 360
+  description: One row per driver with profile, screening result and lifetime payouts.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_dim_driver_360
+    name: Gold — Dim Driver 360 (cross-domain)
+    kind: table
+- id: campaign_reach
+  name: Campaign Reach
+  description: Which riders and drivers each campaign reached, across channels.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_dim_campaign
+    name: Gold — Dim Campaign
+    kind: table
+  - id: gold_dim_customer
+    name: Gold — Dim Customer
+    kind: table
+  - id: gold_fact_campaign_touch
+    name: Gold — Fact Campaign Touch
+    kind: table
 
 concepts:
   Net revenue:

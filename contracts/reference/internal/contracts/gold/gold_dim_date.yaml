@@ -4,7 +4,7 @@ dataset: gold_dim_date
 
 info:
   data_product: reference_data
-  data_product_output: dim_date
+  data_product_output: gold_dim_date
   title: Gold — Dim Date
   table_name: '{gold_layer}_dim_date'
   description: One row per calendar day from 2020-01-01 to 2030-12-31, built by LakeLogic's
